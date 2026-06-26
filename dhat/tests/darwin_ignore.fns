@@ -1,0 +1,32 @@
+# deliberate blank line
+
+# macOS 10.13
+_xpc_malloc
+_xpc_dictionary_insert
+map_images_nolock
+allocBuckets(void*, unsigned int)
+realizeClass(objc_class*)
+_NXHashRehashToCapacity
+NXCreateHashTableFromZone
+NXCreateMapTableFromZone
+NXHashInsert
+add_class_to_loadable_list
+class_createInstance
+xpc_string_create
+strdup
+_xpc_calloc
+xpc_array_create
+# macOS 10.14
+_NXMapRehash(_NXMapTable*)
+arc4_init
+realizeClassWithoutSwift(objc_class*)
+objc_class::setHasCustomRR(bool)
+_objc_flush_caches
+remapClass(objc_class*)
+isEqualPrototype(void const*, void const*, void const*)
+TimeLogger::log(char const*)
+freeBuckets(NXHashTable*, int)
+NXHashGet
+call_load_methods
+objc_msgLookup
+

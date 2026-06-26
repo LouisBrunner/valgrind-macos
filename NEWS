@@ -30,6 +30,7 @@ version 13 Sonoma (amd64 only).
 380202  Assertion failure for cache line size on aarch64 (cls == 32)
 398569  invalid reads reported in libarmmem memcmp when using strings
 508932  mips: Fix IROps implementation
+513353  DHAT: add an ignore-fn option (like massif)
 523067  Valgrind dsymutil Command Injection via Crafted Library Path
 523068  Valgrind PDB File Search Command Injection via Crafted PE Path
 527435  Add "target valgrind" wrapper

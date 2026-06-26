@@ -9,7 +9,12 @@ EXTRA_DIST = \
 	basic.stderr.exp basic.vgtest \
 	big.stderr.exp big.vgtest \
 	copy.stderr.exp copy.vgtest \
+	darwin_ignore.fns \
 	empty.stderr.exp empty.vgtest \
+	ignore_fn.stderr.exp ignore_fn.vgtest \
+	ignore_fns.stderr.exp ignore_fns.vgtest \
+	ignore.fns ignore_realloc.fns \
+	ignore_realloc.stderr.exp ignore_realloc.vgtest \
 	sig.stderr.exp sig.vgtest \
 	single.stderr.exp single.vgtest \
 	user_histo1.stderr.exp user_histo1.vgtest
@@ -21,6 +26,8 @@ check_PROGRAMS = \
 	big \
 	copy \
 	empty \
+	ignore_fn \
+	ignore_realloc \
 	sig \
 	single \
 	user_histo1

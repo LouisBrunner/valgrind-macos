@@ -238,7 +238,7 @@
    { OPNAME(CmpLT64S), Ity_I1,  2, Ity_I64, Ity_I64, EXCEPT3(ppc32, x86, mips32) },
 
    { OPNAME(CmpLE32U), Ity_I1,  2, Ity_I32, Ity_I32, },
-   { OPNAME(CmpLE64U), Ity_I1,  2, Ity_I64, Ity_I64, EXCEPT3(ppc32, x86, mipsx) },
+   { OPNAME(CmpLE64U), Ity_I1,  2, Ity_I64, Ity_I64, EXCEPT3(ppc32, x86, mips32) },
 
    { OPNAME(CmpLE32S), Ity_I1,  2, Ity_I32, Ity_I32, },
    { OPNAME(CmpLE64S), Ity_I1,  2, Ity_I64, Ity_I64, EXCEPT3(ppc32, x86, mips32) },

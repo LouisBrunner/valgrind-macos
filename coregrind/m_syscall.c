@@ -1033,6 +1033,10 @@ asm (
    "   syscall                             \n\t"
 #  if defined(_ABI64)
    "   ld $12, 0($29)                      \n\t"
+#  elif defined(_ABIN32) && defined(VG_BIGENDIAN)
+   /* n32 stack arguments occupy 64-bit slots, so on big-endian
+      the 32-bit pointer is the second word. */
+   "   lw $12, 4($29)                      \n\t"
 #  elif defined(_ABIN32)
    "   lw $12, 0($29)                      \n\t"
 #  endif

@@ -28,6 +28,7 @@ version 13 Sonoma (amd64 only).
 * ==================== FIXED BUGS =====================
 
 398569  invalid reads reported in libarmmem memcmp when using strings
+508932  mips: Fix IROps implementation
 523067  Valgrind dsymutil Command Injection via Crafted Library Path
 523068  Valgrind PDB File Search Command Injection via Crafted PE Path
 527435  Add "target valgrind" wrapper

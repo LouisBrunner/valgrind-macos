@@ -521,11 +521,12 @@ static void process_option (Clo_Mode mode,
    // Set up VG_(clo_max_threads); needed for VG_(tl_pre_clo_init)
    else if VG_INT_CLOM(cloE, arg, "--max-threads", VG_(clo_max_threads)) {
 #if defined(VGO_linux)
-      // VG_(clo_max_guard_pages) defaults to VG_(clo_max_threads)
+      // VG_(clo_max_guard_pages) defaults to VG_(clo_max_threads) * 16
       // unless explititly set otherwise - below.  With glibc upstream
       // commit a6fbe36b7f31 and others, a guard page is installed for
-      // each new thread.
-      VG_(clo_max_guard_pages) = VG_(clo_max_threads);
+      // each new thread. And 16 pages on arm64, see
+      // https://sourceware.org/bugzilla/show_bug.cgi?id=26691
+      VG_(clo_max_guard_pages) = VG_(clo_max_threads) * 16;
 #endif
    }
 #if defined(VGO_linux)
@@ -1376,11 +1377,12 @@ Int valgrind_main ( Int argc, HChar **argv, HChar **envp )
       }
       if VG_INT_CLOM(cloE, argv[i], "--max-threads", VG_(clo_max_threads)) {
 #if defined(VGO_linux)
-         // VG_(clo_max_guard_pages) defaults to VG_(clo_max_threads)
+         // VG_(clo_max_guard_pages) defaults to VG_(clo_max_threads) * 16
          // unless explititly set otherwise - below.  With glibc upstream
          // commit a6fbe36b7f31 and others, a guard page is installed for
-         // each new thread.
-         VG_(clo_max_guard_pages) = VG_(clo_max_threads);
+         // each new thread. And 16 pages on arm64, see
+         // https://sourceware.org/bugzilla/show_bug.cgi?id=26691
+         VG_(clo_max_guard_pages) = VG_(clo_max_threads) * 16;
 #endif
       }
 #if defined(VGO_linux)
@@ -2535,7 +2537,7 @@ static void final_tidyup(ThreadId tid)
             sizeof(VG_(threads)[tid].arch.vex.guest_GPR12));
 #  endif
    /* mips-linux note: we need to set t9 */
-#  if defined(VGP_mips32_linux) || defined(VGP_nanomips_linux)
+#  if defined(VGP_mips32_linux)
    VG_(threads)[tid].arch.vex.guest_r25 = freeres_wrapper;
    VG_TRACK(post_reg_write, Vg_CoreClientReq, tid,
             offsetof(VexGuestMIPS32State, guest_r25),
@@ -2572,7 +2574,7 @@ static void final_tidyup(ThreadId tid)
    VG_TRACK(post_reg_write, Vg_CoreClientReq, tid,
             offsetof(VexGuestARM64State, guest_X0),
             sizeof(VG_(threads)[tid].arch.vex.guest_X0));
-#  elif defined(VGA_mips32) || defined(VGA_nanomips)
+#  elif defined(VGA_mips32)
    VG_(threads)[tid].arch.vex.guest_r4 = to_run;
    VG_TRACK(post_reg_write, Vg_CoreClientReq, tid,
             offsetof(VexGuestMIPS32State, guest_r4),
@@ -3107,29 +3109,6 @@ asm(
     "\tnop\n"
 ".previous\n"
 );
-#elif defined(VGP_nanomips_linux)
-   asm(
-".text                                                  \n\t"
-".globl __start                                         \n\t"
-".type __start,@function                                \n\t"
-"__start:                                               \n\t"
-    ".set push                                          \n\t"
-    ".set noreorder                                     \n\t"
-    "li $t1, vgPlain_interim_stack                      \n\t"
-    "li $t0, "VG_STRINGIFY(VG_STACK_GUARD_SZB)"         \n\t"
-    "addu $t1, $t1, $t0                                 \n\t"
-    "li $t0, "VG_STRINGIFY(VG_DEFAULT_STACK_ACTIVE_SZB)"\n\t"
-    "addu $t1, $t1, $t0                                 \n\t"
-    "li $t0, 0xFFFFFF00                                 \n\t"
-    "and $t1, $t1, $t0                                  \n\t"
-    "move $a0, $sp                                      \n\t"
-    "move $sp, $t1                                      \n\t"
-    "li $t0, _start_in_C_linux                          \n\t"
-    "jrc $t0                                            \n\t"
-    "break                                              \n\t"
-    ".set pop                                           \n\t"
-".previous                                              \n\t"
-);
 #elif defined(VGP_riscv64_linux)
 asm("\n"
     "\t.text\n"
@@ -3201,8 +3180,7 @@ void _start_in_C_linux ( UWord* pArgc )
 
 #  if defined(VGP_ppc32_linux) || defined(VGP_ppc64be_linux) \
       || defined(VGP_ppc64le_linux) || defined(VGP_arm64_linux) \
-      || defined(VGP_mips32_linux)  || defined(VGP_mips64_linux) \
-      || defined(VGP_nanomips_linux)
+      || defined(VGP_mips32_linux)  || defined(VGP_mips64_linux)
    {
       /* ppc32/ppc64, arm64, mips32/64 can be configured with different
          page sizes. Determine this early. This is an ugly hack and really

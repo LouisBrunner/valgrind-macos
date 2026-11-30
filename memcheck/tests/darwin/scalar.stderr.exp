@@ -550,10 +550,7 @@ Syscall param posix_spawn(pid) contains uninitialised byte(s)
 Syscall param posix_spawn(path) contains uninitialised byte(s)
    ...
 
-Syscall param posix_spawn(file_actions) contains uninitialised byte(s)
-   ...
-
-Syscall param posix_spawn(attrp) contains uninitialised byte(s)
+Syscall param posix_spawn(adesc) contains uninitialised byte(s)
    ...
 
 Syscall param posix_spawn(argv) contains uninitialised byte(s)

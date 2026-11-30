@@ -345,8 +345,8 @@ SysRes do_mremap( Addr old_addr, SizeT old_len,
       single segment, fail. */
    old_seg = VG_(am_find_nsegment)( old_addr );
    if (old_addr < old_seg->start || old_addr+old_len-1 > old_seg->end)
-      goto eINVAL;
-   if (old_seg->kind != SkAnonC && old_seg->kind != SkFileC
+      goto eFAULT;
+   if (old_seg->kind != SkAnonC && old_seg->kind != SkFileC 
        && old_seg->kind != SkShmC)
       goto eINVAL;
 
@@ -540,6 +540,8 @@ SysRes do_mremap( Addr old_addr, SizeT old_len,
    return VG_(mk_SysRes_Error)( VKI_EINVAL );
   eNOMEM:
    return VG_(mk_SysRes_Error)( VKI_ENOMEM );
+  eFAULT:
+   return VG_(mk_SysRes_Error)( VKI_EFAULT );
 
 #  undef MIN_SIZET
 }
@@ -3245,7 +3247,6 @@ PRE(sys_sync)
    PRE_REG_READ0(long, "sync");
 }
 
-#if !defined(VGP_nanomips_linux)
 PRE(sys_fstatfs)
 {
    FUSE_COMPATIBLE_MAY_BLOCK();
@@ -3277,7 +3278,6 @@ POST(sys_fstatfs64)
 {
    POST_MEM_WRITE( ARG3, ARG2 );
 }
-#endif
 
 PRE(sys_getsid)
 {
@@ -3886,7 +3886,7 @@ PRE(sys_fchmod)
       SET_STATUS_Failure( VKI_EBADF );
 }
 
-#if !defined(VGP_nanomips_linux) && !defined (VGO_freebsd)
+#if !defined(VGO_freebsd)
 PRE(sys_newfstat)
 {
    FUSE_COMPATIBLE_MAY_BLOCK();
@@ -3904,7 +3904,7 @@ POST(sys_newfstat)
 #endif
 
 #if !defined(VGO_solaris) && !defined(VGP_arm64_linux) && \
-    !defined(VGP_nanomips_linux) && !defined(VGP_riscv64_linux)
+    !defined(VGP_riscv64_linux)
 static vki_sigset_t fork_saved_mask;
 
 // In Linux, the sys_fork() function varies across architectures, but we
@@ -4621,7 +4621,7 @@ PRE(sys_link)
    PRE_MEM_RASCIIZ( "link(newpath)", ARG2);
 }
 
-#if !defined(VGP_nanomips_linux) && !defined(VGO_freebsd)
+#if !defined(VGO_freebsd)
 PRE(sys_newlstat)
 {
    PRINT("sys_newlstat ( %#" FMT_REGWORD "x(%s), %#" FMT_REGWORD "x )", ARG1,
@@ -5338,7 +5338,7 @@ PRE(sys_setuid)
    PRE_REG_READ1(long, "setuid", vki_uid_t, uid);
 }
 
-#if !defined(VGP_nanomips_linux) && !defined(VGO_freebsd)
+#if !defined(VGO_freebsd)
 PRE(sys_newstat)
 {
    FUSE_COMPATIBLE_MAY_BLOCK();
@@ -5355,7 +5355,6 @@ POST(sys_newstat)
 }
 #endif
 
-#if !defined(VGP_nanomips_linux)
 PRE(sys_statfs)
 {
    FUSE_COMPATIBLE_MAY_BLOCK();
@@ -5384,7 +5383,6 @@ POST(sys_statfs64)
 {
    POST_MEM_WRITE( ARG3, ARG2 );
 }
-#endif
 
 PRE(sys_symlink)
 {

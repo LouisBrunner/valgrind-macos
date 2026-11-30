@@ -415,9 +415,7 @@ typedef uint32_t vki_u32;
 #define VKI_F_LOG2PHYS	F_LOG2PHYS
 #define VKI_F_GETPATH	F_GETPATH
 #define VKI_F_ADDSIGS	F_ADDSIGS
-#if DARWIN_VERS >= DARWIN_10_9
-# define VKI_F_ADDFILESIGS  F_ADDFILESIGS
-#endif
+#define VKI_F_ADDFILESIGS  F_ADDFILESIGS
 #if DARWIN_VERS >= DARWIN_10_11
 # define VKI_F_ADDFILESIGS_FOR_DYLD_SIM  F_ADDFILESIGS_FOR_DYLD_SIM
 # define VKI_F_BARRIERFSYNC              F_BARRIERFSYNC
@@ -1472,9 +1470,8 @@ struct vki_kpersona_info {
 #endif
 
 
-#include <sys/kdebug.h>
-
 #if DARWIN_VERS >= DARWIN_10_11
+#include <sys/kdebug.h>
 #define VKI_KDBG_EVENTID_MASK       KDBG_EVENTID_MASK
 #define VKI_KDBG_EXTRACT_CLASS(did) KDBG_EXTRACT_CLASS(did)
 #else
@@ -1484,5 +1481,26 @@ struct vki_kpersona_info {
 #define VKI_KDBG_EXTRACT_CLASS(did) \
         ((uint8_t)(((did) & VKI_KDBG_CLASS_MASK) >> VKI_KDBG_CLASS_OFFSET))
 #endif
+
+// From darwin-xnu/bsd/sys/spawn_internal.h
+struct vki_user__posix_spawn_args_desc {
+        vki_size_t     attr_size;
+        user_addr_t     attrp;
+        vki_size_t     file_actions_size;
+        user_addr_t     file_actions;
+        vki_size_t     port_actions_size;
+        user_addr_t     port_actions;
+        vki_size_t     mac_extensions_size;
+        user_addr_t     mac_extensions;
+        vki_size_t     coal_info_size;
+        user_addr_t     coal_info;
+        vki_size_t     persona_info_size;
+        user_addr_t     persona_info;
+        vki_size_t     posix_cred_info_size;
+        user_addr_t     posix_cred_info;
+        vki_size_t     subsystem_root_path_size;
+        user_addr_t     subsystem_root_path;
+};
+
 
 #endif

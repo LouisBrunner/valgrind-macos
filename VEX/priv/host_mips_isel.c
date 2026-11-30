@@ -612,13 +612,21 @@ static void doHelperCall(/*OUT*/UInt*   stackAdjustAfterCall,
                argreg++;
                argiregs |= (1 << (argreg + 4));
             }
+            if (argreg + 1 >= MIPS_N_REGPARMS)
+               vassert(0);  /* out of argregs */
             HReg rHi, rLo;
             iselInt64Expr(&rHi, &rLo, env, arg);
             argiregs |= (1 << (argreg + 4));
-            addInstr(env, mk_iMOVds_RR( argregs[argreg++], rLo ));
-            argiregs |= (1 << (argreg + 4));
-            addInstr(env, mk_iMOVds_RR( argregs[argreg], rHi));
-            argreg++;
+            argiregs |= (1 << (argreg + 1 + 4));
+            /* The register pair holds the words in memory order. */
+#if defined (_MIPSEB)
+            addInstr(env, mk_iMOVds_RR( argregs[argreg], rHi ));
+            addInstr(env, mk_iMOVds_RR( argregs[argreg + 1], rLo ));
+#else
+            addInstr(env, mk_iMOVds_RR( argregs[argreg], rLo ));
+            addInstr(env, mk_iMOVds_RR( argregs[argreg + 1], rHi ));
+#endif
+            argreg += 2;
          } else if (arg->tag == Iex_GSPTR) {
             vassert(0);  // ATC
             addInstr(env, mk_iMOVds_RR(argregs[argreg],
@@ -653,10 +661,18 @@ static void doHelperCall(/*OUT*/UInt*   stackAdjustAfterCall,
                vassert(0);  /* out of argregs */
             HReg raHi, raLo;
             iselInt64Expr(&raHi, &raLo, env, arg);
+            /* The register pair holds the words in memory order. */
+#if defined (_MIPSEB)
+            tmpregs[argreg] = raHi;
+            argreg++;
+            tmpregs[argreg] = raLo;
+            argreg++;
+#else
             tmpregs[argreg] = raLo;
             argreg++;
             tmpregs[argreg] = raHi;
             argreg++;
+#endif
          } else if (arg->tag == Iex_GSPTR) {
             tmpregs[argreg] = GuestStatePointer(mode64);
             argreg++;
@@ -1089,6 +1105,7 @@ static HReg iselWordExpr_R_wrk(ISelEnv * env, IRExpr * e)
              || e->Iex.Binop.op == Iop_CmpLT32U
              || e->Iex.Binop.op == Iop_CmpLT64U
              || e->Iex.Binop.op == Iop_CmpLE32U
+             || e->Iex.Binop.op == Iop_CmpLE64U
              || e->Iex.Binop.op == Iop_CmpLE32S
              || e->Iex.Binop.op == Iop_CmpLE64S
              || e->Iex.Binop.op == Iop_CmpLT64S
@@ -1114,10 +1131,21 @@ static HReg iselWordExpr_R_wrk(ISelEnv * env, IRExpr * e)
                   size32 = True;
                   break;
                case Iop_CmpEQ8:
-               case Iop_CmpEQ16:
+               case Iop_CmpEQ16: {
+                  /* The bits above the operand width are undefined. */
+                  UInt mask = (e->Iex.Binop.op == Iop_CmpEQ8) ? 0xFF : 0xFFFF;
+                  HReg r1_m = newVRegI(env);
+                  HReg r2_m = newVRegI(env);
+                  addInstr(env, MIPSInstr_Alu(Malu_AND, r1_m, r1,
+                                              MIPSRH_Imm(False, mask)));
+                  addInstr(env, MIPSInstr_Alu(Malu_AND, r2_m, r2,
+                                              MIPSRH_Imm(False, mask)));
+                  r1 = r1_m;
+                  r2 = r2_m;
                   cc = MIPScc_EQ;
                   size32 = True;
                   break;
+               }
                case Iop_CmpNE32:
                   cc = MIPScc_NE;
                   size32 = True;
@@ -1141,6 +1169,10 @@ static HReg iselWordExpr_R_wrk(ISelEnv * env, IRExpr * e)
                case Iop_CmpLE32U:
                   cc = MIPScc_LS;
                   size32 = True;
+                  break;
+               case Iop_CmpLE64U:
+                  cc = MIPScc_LS;
+                  size32 = False;
                   break;
                case Iop_CmpLE32S:
                   cc = MIPScc_LE;
@@ -1258,46 +1290,43 @@ static HReg iselWordExpr_R_wrk(ISelEnv * env, IRExpr * e)
              e->Iex.Binop.op == Iop_MullS16) {
             Bool syned = toBool((e->Iex.Binop.op == Iop_MullS8) ||
                                 (e->Iex.Binop.op == Iop_MullS16));
+            Bool sz16 = toBool((e->Iex.Binop.op == Iop_MullU16) ||
+                               (e->Iex.Binop.op == Iop_MullS16));
             HReg r_dst = newVRegI(env);
+            HReg r_tmpL = newVRegI(env);
+            HReg r_tmpR = newVRegI(env);
             HReg r_srcL = iselWordExpr_R(env, e->Iex.Binop.arg1);
             HReg r_srcR = iselWordExpr_R(env, e->Iex.Binop.arg2);
-#if (__mips_isa_rev >= 6)
-             if (syned) {
-               Int no_bits = (e->Iex.Binop.op == Iop_MullS16) ? 16 : 24;
+            /* The bits above the operand width are undefined. */
+            if (syned) {
+               Int no_bits = sz16 ? 16 : 24;
                addInstr(env, MIPSInstr_Shft(Mshft_SLL, True,
-                                            r_srcL, r_srcL,
+                                            r_tmpL, r_srcL,
                                             MIPSRH_Imm(False, no_bits)));
                addInstr(env, MIPSInstr_Shft(Mshft_SRA, True,
-                                            r_srcL, r_srcL,
+                                            r_tmpL, r_tmpL,
                                             MIPSRH_Imm(False, no_bits)));
                addInstr(env, MIPSInstr_Shft(Mshft_SLL, True,
-                                            r_srcR, r_srcR,
+                                            r_tmpR, r_srcR,
                                             MIPSRH_Imm(False, no_bits)));
                addInstr(env, MIPSInstr_Shft(Mshft_SRA, True,
-                                            r_srcR, r_srcR,
+                                            r_tmpR, r_tmpR,
                                             MIPSRH_Imm(False, no_bits)));
+            } else {
+               UShort mask = sz16 ? 0xFFFF : 0xFF;
+               addInstr(env, MIPSInstr_Alu(Malu_AND, r_tmpL, r_srcL,
+                                           MIPSRH_Imm(False, mask)));
+               addInstr(env, MIPSInstr_Alu(Malu_AND, r_tmpR, r_srcR,
+                                           MIPSRH_Imm(False, mask)));
             }
+#if (__mips_isa_rev >= 6)
             addInstr(env, MIPSInstr_Mulr6(syned, True, True,
-                                          r_dst, r_srcL, r_srcR));
+                                          r_dst, r_tmpL, r_tmpR));
 #else
             if (syned) {
-               Int no_bits = (e->Iex.Binop.op == Iop_MullS16) ? 16 : 24;
-               addInstr(env, MIPSInstr_Shft(Mshft_SLL, True,
-                                            r_srcL, r_srcL,
-                                            MIPSRH_Imm(False, no_bits)));
-               addInstr(env, MIPSInstr_Shft(Mshft_SRA, True,
-                                            r_srcL, r_srcL,
-                                            MIPSRH_Imm(False, no_bits)));
-               addInstr(env, MIPSInstr_Shft(Mshft_SLL, True,
-                                            r_srcR, r_srcR,
-                                            MIPSRH_Imm(False, no_bits)));
-               addInstr(env, MIPSInstr_Shft(Mshft_SRA, True,
-                                            r_srcR, r_srcR,
-                                            MIPSRH_Imm(False, no_bits)));
-               addInstr(env, MIPSInstr_Mul(r_dst, r_srcL, r_srcR));
-
+               addInstr(env, MIPSInstr_Mul(r_dst, r_tmpL, r_tmpR));
             } else {
-               addInstr(env, MIPSInstr_Mult(syned, r_srcL, r_srcR));
+               addInstr(env, MIPSInstr_Mult(syned, r_tmpL, r_tmpR));
                addInstr(env, MIPSInstr_Mflo(r_dst));
             }
 #endif
@@ -4987,8 +5016,13 @@ static void iselInt64Expr_wrk(HReg * rHi, HReg * rLo, ISelEnv * env, IRExpr * e)
       HReg tLo = newVRegI(env);
       HReg tHi = newVRegI(env);
       HReg r_addr = iselWordExpr_R(env, e->Iex.Load.addr);
+#if defined (_MIPSEB)
       addInstr(env, MIPSInstr_Load(4, tHi, MIPSAMode_IR(0, r_addr), mode64));
       addInstr(env, MIPSInstr_Load(4, tLo, MIPSAMode_IR(4, r_addr), mode64));
+#else
+      addInstr(env, MIPSInstr_Load(4, tLo, MIPSAMode_IR(0, r_addr), mode64));
+      addInstr(env, MIPSInstr_Load(4, tHi, MIPSAMode_IR(4, r_addr), mode64));
+#endif
       *rHi = tHi;
       *rLo = tLo;
       return;
@@ -5087,8 +5121,14 @@ static void iselInt64Expr_wrk(HReg * rHi, HReg * rLo, ISelEnv * env, IRExpr * e)
       vassert(is_sane_RetLoc(rloc));
       vassert(rloc.pri == RLPri_2Int);
       vassert(addToSp == 0);
+      /* $v0:$v1 hold the words in memory order. */
+#if defined (_MIPSEB)
+      addInstr(env, mk_iMOVds_RR(r_dstH, hregMIPS_GPR2(False)));
+      addInstr(env, mk_iMOVds_RR(r_dstL, hregMIPS_GPR3(False)));
+#else
       addInstr(env, mk_iMOVds_RR(r_dstL, hregMIPS_GPR2(False)));
       addInstr(env, mk_iMOVds_RR(r_dstH, hregMIPS_GPR3(False)));
+#endif
       *rHi = r_dstH;
       *rLo = r_dstL;
       return;
@@ -5145,9 +5185,9 @@ static void iselInt64Expr_wrk(HReg * rHi, HReg * rLo, ISelEnv * env, IRExpr * e)
             /* Check if borrow is nedded. */
             addInstr(env, MIPSInstr_Cmp(False, size32, borrow, xLo, yLo, cc));
 
-            addInstr(env, MIPSInstr_Alu(Malu_ADD, yHi, yHi,
+            addInstr(env, MIPSInstr_Alu(Malu_ADD, borrow, yHi,
                                         MIPSRH_Reg(borrow)));
-            addInstr(env, MIPSInstr_Alu(Malu_SUB, tHi, xHi, MIPSRH_Reg(yHi)));
+            addInstr(env, MIPSInstr_Alu(Malu_SUB, tHi, xHi, MIPSRH_Reg(borrow)));
 
             *rHi = tHi;
             *rLo = tLo;
@@ -5702,7 +5742,6 @@ static void iselInt64Expr_wrk(HReg * rHi, HReg * rLo, ISelEnv * env, IRExpr * e)
                           MIPSRH_Imm(False, 31)));
             addInstr(env, MIPSInstr_Shft(Mshft_SRA, True, tLo, tLo,
                           MIPSRH_Imm(False, no_bits)));
-            addInstr(env, mk_iMOVds_RR(tHi, tLo));
             *rHi = tHi;
             *rLo = tLo;
             return;
@@ -5727,7 +5766,7 @@ static void iselInt64Expr_wrk(HReg * rHi, HReg * rLo, ISelEnv * env, IRExpr * e)
             HReg tLo = newVRegI(env);
             HReg tHi = newVRegI(env);
             HReg src = iselWordExpr_R(env, e->Iex.Unop.arg);
-            UInt mask = (e->Iex.Unop.op == Iop_8Sto64) ? 0xFF : 0xFFFF;
+            UInt mask = (e->Iex.Unop.op == Iop_8Uto64) ? 0xFF : 0xFFFF;
             addInstr(env, MIPSInstr_Alu(Malu_AND, tLo, src,
                                         MIPSRH_Imm(False, mask)));
             addInstr(env, MIPSInstr_Alu(Malu_ADD, tHi, hregMIPS_GPR0(mode64),
@@ -5835,11 +5874,12 @@ static void iselInt64Expr_wrk(HReg * rHi, HReg * rLo, ISelEnv * env, IRExpr * e)
          }
 
          case Iop_Not64: {
+            HReg xLo, xHi;
             HReg tLo = newVRegI(env);
             HReg tHi = newVRegI(env);
-            iselInt64Expr(&tHi, &tLo, env, e->Iex.Unop.arg);
-            addInstr(env, MIPSInstr_Alu(Malu_NOR, tLo, tLo, MIPSRH_Reg(tLo)));
-            addInstr(env, MIPSInstr_Alu(Malu_NOR, tHi, tHi, MIPSRH_Reg(tHi)));
+            iselInt64Expr(&xHi, &xLo, env, e->Iex.Unop.arg);
+            addInstr(env, MIPSInstr_Alu(Malu_NOR, tLo, xLo, MIPSRH_Reg(xLo)));
+            addInstr(env, MIPSInstr_Alu(Malu_NOR, tHi, xHi, MIPSRH_Reg(xHi)));
 
             *rHi = tHi;
             *rLo = tLo;
@@ -6880,10 +6920,17 @@ static void iselStmt(ISelEnv * env, IRStmt * stmt)
 
             iselInt64Expr(&vHi, &vLo, env, stmt->Ist.Store.data);
 
+#if defined (_MIPSEB)
             addInstr(env, MIPSInstr_Store(toUChar(sizeofIRType(Ity_I32)),
                           MIPSAMode_IR(0, r_addr), vHi, mode64));
             addInstr(env, MIPSInstr_Store(toUChar(sizeofIRType(Ity_I32)),
                           MIPSAMode_IR(4, r_addr), vLo, mode64));
+#else
+            addInstr(env, MIPSInstr_Store(toUChar(sizeofIRType(Ity_I32)),
+                          MIPSAMode_IR(0, r_addr), vLo, mode64));
+            addInstr(env, MIPSInstr_Store(toUChar(sizeofIRType(Ity_I32)),
+                          MIPSAMode_IR(4, r_addr), vHi, mode64));
+#endif
             return;
          }
          if (tyd == Ity_F32) {
@@ -7113,8 +7160,14 @@ static void iselStmt(ISelEnv * env, IRStmt * stmt)
                   HReg rHi = newVRegI(env);
                   HReg rLo = newVRegI(env);
                   HReg dstHi, dstLo;
+                  /* $v0:$v1 hold the words in memory order. */
+#if defined (_MIPSEB)
+                  addInstr(env, mk_iMOVds_RR(rHi, hregMIPS_GPR2(mode64)));
+                  addInstr(env, mk_iMOVds_RR(rLo, hregMIPS_GPR3(mode64)));
+#else
                   addInstr(env, mk_iMOVds_RR(rLo, hregMIPS_GPR2(mode64)));
                   addInstr(env, mk_iMOVds_RR(rHi, hregMIPS_GPR3(mode64)));
+#endif
                   lookupIRTemp64(&dstHi, &dstLo, env, d->tmp);
                   addInstr(env, mk_iMOVds_RR(dstHi, rHi));
                   addInstr(env, mk_iMOVds_RR(dstLo, rLo));

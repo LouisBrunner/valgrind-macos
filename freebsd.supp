@@ -198,3 +198,19 @@
    obj:/libexec/ld-elf*.so.1
    obj:/libexec/ld-elf*.so.1
 }
+
+# called from pthread_exit
+{
+   MEMCHECK-UNWIND-FORCEDUNWIND
+   Memcheck:Cond
+   ...
+   fun:_Unwind_ForcedUnwind
+}
+
+# in ld.so
+{
+   MEMCHECK-DL_ITERATE_PHDR
+   Memcheck:Cond
+   ...
+   fun:dl_iterate_phdr
+}

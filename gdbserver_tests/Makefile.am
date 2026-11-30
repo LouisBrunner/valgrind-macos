@@ -135,6 +135,8 @@ EXTRA_DIST = \
 	nlsigvgdb.stderr.exp \
 	nlsigvgdb.stderrB.exp \
 	nlsigvgdb.stdinB.gdb \
+	vgdb.vgtest \
+	vgdb.stdoutB.exp \
 	nlvgdbsigqueue.vgtest \
 	nlvgdbsigqueue.stderr.exp \
 	nlvgdbsigqueue.stdinB.gdb \
@@ -164,4 +166,5 @@ AM_CXXFLAGS += $(AM_FLAG_M3264_PRI)
 
 LDADD = -lpthread
 
+passsigalrm_CFLAGS = ${AM_CFLAGS} @FLAG_W_NO_UNUSED_BUT_SET_GLOBAL@
 sleepers_CFLAGS = ${AM_CFLAGS} @FLAG_W_NO_UNUSED_BUT_SET_VARIABLE@

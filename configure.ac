@@ -16,10 +16,10 @@ AC_PREREQ(2.69)
 # Also set the (expected/last) release date here.
 # Do not forget to rerun ./autogen.sh
 m4_define([v_major_ver], [3])
-m4_define([v_minor_ver], [28])
+m4_define([v_minor_ver], [29])
 m4_define([v_micro_ver], [0])
 m4_define([v_suffix_ver], [GIT-lbmacos])
-m4_define([v_rel_date], ["?? Oct 2026"])
+m4_define([v_rel_date], ["?? Apr 2027"])
 m4_define([v_version],
 	  m4_if(v_suffix_ver, [],
 		[v_major_ver.v_minor_ver.v_micro_ver],
@@ -435,10 +435,6 @@ case "${host_cpu}" in
      mipsisa64*)
         AC_MSG_RESULT([ok (${host_cpu})])
         ARCH_MAX="mips64"
-        ;;
-     nanomips)
-        AC_MSG_RESULT([ok (${host_cpu})])
-        ARCH_MAX="nanomips"
         ;;
 
      riscv64)
@@ -1201,17 +1197,6 @@ case "$ARCH_MAX-$VGCONF_OS" in
         fi
         AC_MSG_RESULT([ok (${ARCH_MAX}-${VGCONF_OS})])
         ;;
-     nanomips-linux)
-        VGCONF_ARCH_PRI="nanomips"
-        VGCONF_ARCH_SEC=""
-        VGCONF_PLATFORM_PRI_CAPS="NANOMIPS_LINUX"
-        VGCONF_PLATFORM_SEC_CAPS=""
-        valt_load_address_pri_norml="0x58000000"
-        valt_load_address_pri_inner="0x38000000"
-        valt_load_address_sec_norml="0xUNSET"
-        valt_load_address_sec_inner="0xUNSET"
-        AC_MSG_RESULT([ok (${ARCH_MAX}-${VGCONF_OS})])
-        ;;
      riscv64-linux)
         VGCONF_ARCH_PRI="riscv64"
         VGCONF_ARCH_SEC=""
@@ -1315,8 +1300,6 @@ AM_CONDITIONAL(VGCONF_ARCHS_INCLUDE_MIPS32,
                  -o x$VGCONF_PLATFORM_SEC_CAPS = xMIPS32_LINUX )
 AM_CONDITIONAL(VGCONF_ARCHS_INCLUDE_MIPS64,
                test x$VGCONF_PLATFORM_PRI_CAPS = xMIPS64_LINUX ) 
-AM_CONDITIONAL(VGCONF_ARCHS_INCLUDE_NANOMIPS,
-               test x$VGCONF_PLATFORM_PRI_CAPS = xNANOMIPS_LINUX )
 AM_CONDITIONAL(VGCONF_ARCHS_INCLUDE_RISCV64,
                test x$VGCONF_PLATFORM_PRI_CAPS = xRISCV64_LINUX )
 
@@ -1347,8 +1330,6 @@ AM_CONDITIONAL(VGCONF_PLATFORMS_INCLUDE_MIPS32_LINUX,
                  -o x$VGCONF_PLATFORM_SEC_CAPS = xMIPS32_LINUX)
 AM_CONDITIONAL(VGCONF_PLATFORMS_INCLUDE_MIPS64_LINUX,
                test x$VGCONF_PLATFORM_PRI_CAPS = xMIPS64_LINUX)
-AM_CONDITIONAL(VGCONF_PLATFORMS_INCLUDE_NANOMIPS_LINUX,
-               test x$VGCONF_PLATFORM_PRI_CAPS = xNANOMIPS_LINUX)
 AM_CONDITIONAL(VGCONF_PLATFORMS_INCLUDE_RISCV64_LINUX,
                test x$VGCONF_PLATFORM_PRI_CAPS = xRISCV64_LINUX)
 AM_CONDITIONAL(VGCONF_PLATFORMS_INCLUDE_X86_FREEBSD,
@@ -1386,7 +1367,6 @@ AM_CONDITIONAL(VGCONF_OS_IS_LINUX,
                  -o x$VGCONF_PLATFORM_PRI_CAPS = xS390X_LINUX \
                  -o x$VGCONF_PLATFORM_PRI_CAPS = xMIPS32_LINUX \
                  -o x$VGCONF_PLATFORM_PRI_CAPS = xMIPS64_LINUX \
-                 -o x$VGCONF_PLATFORM_PRI_CAPS = xNANOMIPS_LINUX \
                  -o x$VGCONF_PLATFORM_PRI_CAPS = xRISCV64_LINUX)
 AM_CONDITIONAL(VGCONF_OS_IS_FREEBSD,
                test x$VGCONF_PLATFORM_PRI_CAPS = xX86_FREEBSD \
@@ -1475,6 +1455,26 @@ else
   AM_CONDITIONAL(GDBSCRIPTS, false)
 fi
 
+#----------------------------------------------------------------------------
+# Where to install `target valgrind` gdb script, defaults to VG_LIBDIR (pkglibexecdir)
+#----------------------------------------------------------------------------
+AC_MSG_CHECKING([where the target valgrind gdb startup script is installed])
+AC_ARG_WITH(gdbinit-dir,
+   [  --with-gdbinit-dir=PATH  Specify path to install the target valgrind gdb script],
+   [gdbinitdir=${withval}],
+   [gdbinitdir=${libexecdir}/valgrind])
+if test "x$gdbinitdir" = "xyes" || test "x$gdbinitdir" = "x"; then
+  AC_MSG_ERROR([--with-gdbinit-dir requires a non-empty directory])
+fi
+
+AC_MSG_RESULT([$gdbinitdir])
+if test "x$gdbinitdir" != "xno"; then
+  AC_SUBST(VG_GDBINIT_DIR, [$gdbinitdir])
+  AM_CONDITIONAL(GDBINIT, true)
+else
+  AC_SUBST(VG_GDBINIT_DIR, [])
+  AM_CONDITIONAL(GDBINIT, false)
+fi
 #----------------------------------------------------------------------------
 # Libc and suppressions
 #----------------------------------------------------------------------------
@@ -2696,8 +2696,6 @@ case "${host_cpu}" in
           AC_SUBST(FLAG_M64)
         fi
         ;;
-    nanomips*)
-        ;;
     *)
         # does this compiler support -m32 ?
         AC_MSG_CHECKING([if gcc accepts -m32])
@@ -3050,6 +3048,7 @@ AC_GCC_WARNING_SUBST_NO([infinite-recursion], [FLAG_W_NO_INFINITE_RECURSION])
 AC_GCC_WARNING_SUBST_NO([expansion-to-defined], [FLAG_W_NO_EXPANSION_TO_DEFINED])
 AC_GCC_WARNING_SUBST_NO([unused-variable], [FLAG_W_NO_UNUSED_VARIABLE])
 AC_GCC_WARNING_SUBST_NO([unused-but-set-variable], [FLAG_W_NO_UNUSED_BUT_SET_VARIABLE])
+AC_GCC_WARNING_SUBST_NO([unused-but-set-global], [FLAG_W_NO_UNUSED_BUT_SET_GLOBAL])
 AC_GCC_WARNING_SUBST_NO([non-power-of-two-alignment], [FLAG_W_NO_NON_POWER_OF_TWO_ALIGNMENT])
 AC_GCC_WARNING_SUBST_NO([sign-compare], [FLAG_W_NO_SIGN_COMPARE])
 AC_GCC_WARNING_SUBST_NO([stringop-overflow], [FLAG_W_NO_STRINGOP_OVERFLOW])
@@ -4302,6 +4301,9 @@ AC_MSG_RESULT([yes])
 ], [
 ac_have_armv82_dotprod_feature=no
 AC_MSG_RESULT([no])
+], [
+ac_have_armv82_dotprod_feature=no
+AC_MSG_RESULT([cross compiling, assuming no])
 ])
 CFLAGS="$save_CFLAGS"
 
@@ -4322,6 +4324,9 @@ AC_MSG_RESULT([yes])
 ], [
 ac_have_armv8_crypto=no
 AC_MSG_RESULT([no])
+], [
+ac_have_armv8_crypto=no
+AC_MSG_RESULT([cross compiling, assuming no)])
 ])
 CFLAGS="$save_CFLAGS"
 
@@ -4971,7 +4976,9 @@ AM_CONDITIONAL(SOLARIS_UTIMENSAT_SYSCALL, test x$solaris_utimensat_syscall = xye
 
 
 # Solaris-specific check determining if the spawn() syscall is available
-# (on newer Solaris).
+# (on newer Solaris). illumos has a spawn() syscall of its own with a
+# different interface which does not ship <sys/spawn_impl.h>; it is
+# detected separately below.
 #
 # C-level symbol: SOLARIS_SPAWN_SYSCALL
 # Automake-level symbol: SOLARIS_SPAWN_SYSCALL
@@ -4979,6 +4986,7 @@ AM_CONDITIONAL(SOLARIS_UTIMENSAT_SYSCALL, test x$solaris_utimensat_syscall = xye
 AC_MSG_CHECKING([for the `spawn' syscall (Solaris-specific)])
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include <sys/syscall.h>
+#include <sys/spawn_impl.h>
 ]], [[
   return !SYS_spawn;
 ]])], [
@@ -4991,6 +4999,34 @@ solaris_spawn_syscall=no
 AC_MSG_RESULT([no])
 ])
 AM_CONDITIONAL(SOLARIS_SPAWN_SYSCALL, test x$solaris_spawn_syscall = xyes)
+
+
+# Solaris-specific check determining if the illumos spawn() syscall is
+# available. The illumos spawn() syscall implements posix_spawn(3C) and
+# has a different interface to the Solaris spawn() syscall detected above.
+# The private libc/kernel interface it uses is not shipped in a header,
+# so it is replicated in vki-solaris.h.
+#
+# C-level symbol: ILLUMOS_SPAWN_SYSCALL
+# Automake-level symbol: (none)
+#
+AC_MSG_CHECKING([for the `spawn' syscall (illumos-specific)])
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#include <sys/syscall.h>
+#if !defined(__illumos__)
+#error "not illumos"
+#endif
+]], [[
+  return !SYS_spawn;
+]])], [
+illumos_spawn_syscall=yes
+AC_MSG_RESULT([yes])
+AC_DEFINE([ILLUMOS_SPAWN_SYSCALL], 1,
+          [Define to 1 if you have the illumos `spawn' syscall.])
+], [
+illumos_spawn_syscall=no
+AC_MSG_RESULT([no])
+])
 
 
 # Solaris-specific check determining if commands MODNVL_CTRLMAP through
@@ -5334,6 +5370,22 @@ solaris_pt_sunwdtrace_thrp=no
 AC_MSG_RESULT([no])
 ])
 
+# Newer Solaris connects two existing descriptors instead of reading an array.
+AC_MSG_CHECKING([if so_socketpair takes two descriptors (Solaris-specific)])
+AC_RUN_IFELSE([AC_LANG_PROGRAM([[
+#include <errno.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+]], [[
+    return syscall(SYS_so_socketpair, -1, -1) != -1 || errno != EBADF;
+]])], [
+AC_MSG_RESULT([yes])
+AC_DEFINE([SOLARIS_SOCKETPAIR_TAKES_FDS], 1,
+          [Define to 1 if so_socketpair takes two file descriptors.])
+], [
+AC_MSG_RESULT([no])
+])
+
 else
 AM_CONDITIONAL(SOLARIS_HAVE_SYS_CRYPTO_IOCTL_H, false)
 AM_CONDITIONAL(SOLARIS_SUN_STUDIO_AS, false)
@@ -5549,6 +5601,7 @@ AC_CHECK_FUNCS([     \
         pthread_setname_np         \
         pthread_spin_lock          \
         pthread_yield              \
+        pthread_mutexattr_gettype  \
         pwritev      \
         pwritev2     \
         rawmemchr    \
@@ -5658,12 +5711,13 @@ AM_CONDITIONAL([HAVE_SETCRED],
                [test x$ac_cv_func_setcred = xyes])
 AM_CONDITIONAL([HAVE_EXTERRCTL],
                [test x$ac_cv_func_exterrctl = xyes])
+AM_CONDITIONAL([HAVE_PTHREAD_MUTEXATTR_GETTYPE],
+               [test x$ac_cv_func_pthread_mutexattr_gettype = xyes])
 
 if test x$VGCONF_PLATFORM_PRI_CAPS = xMIPS32_LINUX \
-     -o x$VGCONF_PLATFORM_PRI_CAPS = xMIPS64_LINUX \
-     -o x$VGCONF_PLATFORM_PRI_CAPS = xNANOMIPS_LINUX; then
+     -o x$VGCONF_PLATFORM_PRI_CAPS = xMIPS64_LINUX ; then
   AC_DEFINE([DISABLE_PTHREAD_SPINLOCK_INTERCEPT], 1,
-            [Disable intercept pthread_spin_lock() on MIPS32, MIPS64 and nanoMIPS.])
+            [Disable intercept pthread_spin_lock() on MIPS32 and MIPS64.])
 fi
 
 #----------------------------------------------------------------------------
@@ -5683,7 +5737,6 @@ if test x$VGCONF_PLATFORM_PRI_CAPS = xX86_LINUX \
      -o x$VGCONF_PLATFORM_PRI_CAPS = xPPC32_LINUX \
      -o x$VGCONF_PLATFORM_PRI_CAPS = xARM_LINUX \
      -o x$VGCONF_PLATFORM_PRI_CAPS = xMIPS32_LINUX \
-     -o x$VGCONF_PLATFORM_PRI_CAPS = xNANOMIPS_LINUX \
      -o x$VGCONF_PLATFORM_PRI_CAPS = xX86_SOLARIS ; then
   mflag_primary=$FLAG_M32
 elif test x$VGCONF_PLATFORM_PRI_CAPS = xAMD64_LINUX \
@@ -6318,7 +6371,6 @@ AC_CONFIG_FILES([
    none/tests/iropt-test/Makefile
    none/tests/mips32/Makefile
    none/tests/mips64/Makefile
-   none/tests/nanomips/Makefile
    none/tests/riscv64/Makefile
    none/tests/linux/Makefile
    none/tests/darwin/Makefile

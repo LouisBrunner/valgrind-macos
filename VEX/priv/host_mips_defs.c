@@ -2016,7 +2016,7 @@ void ppMIPSInstr(const MIPSInstr * i, Bool mode64)
          if(i->Min.Mulr6.sz32) {
             if(i->Min.Mulr6.low)vex_printf("mul");
             else vex_printf("muh");
-            if(i->Min.Mulr6.syned)vex_printf("u ");
+            if(!i->Min.Mulr6.syned)vex_printf("u ");
             else vex_printf(" ");
          } else {
             if(i->Min.Mulr6.low)
@@ -2074,7 +2074,7 @@ void ppMIPSInstr(const MIPSInstr * i, Bool mode64)
          if(i->Min.Divr6.sz32) {
             if(i->Min.Divr6.mod)vex_printf("mod");
             else vex_printf("div");
-            if(i->Min.Divr6.syned)vex_printf("u ");
+            if(!i->Min.Divr6.syned)vex_printf("u ");
             else vex_printf(" ");
          } else {
             if(i->Min.Divr6.mod)
@@ -2677,7 +2677,14 @@ void getRegUsage_MIPSInstr(HRegUsage * u, const MIPSInstr * i, Bool mode64)
       case Msa_3RF:
          addHRegUse(u, HRmRead,  i->Min.Msa3RF.ws);
          addHRegUse(u, HRmRead,  i->Min.Msa3RF.wt);
-         addHRegUse(u, HRmWrite, i->Min.Msa3RF.wd);
+
+         if (i->Min.Msa3RF.op == MSA_FMADD ||
+               i->Min.Msa3RF.op == MSA_FMSUB) {
+            addHRegUse(u, HRmModify, i->Min.Msa3RF.wd);
+         } else {
+            addHRegUse(u, HRmWrite, i->Min.Msa3RF.wd);
+         }
+
          return;
 
       case Msa_2RF:
@@ -2846,7 +2853,12 @@ void getRegUsage_MIPSInstr(HRegUsage * u, const MIPSInstr * i, Bool mode64)
          addHRegUse(u, HRmRead, i->Min.FpGpMove.src);
          return;
       case Min_MoveCond:
-         addHRegUse(u, HRmWrite, i->Min.MoveCond.dst);
+         /* movn keeps the old dst if the condition is false, and sel.fmt
+            takes its condition from dst. */
+         if (i->Min.MoveCond.op == MSeleqz || i->Min.MoveCond.op == MSelnez)
+            addHRegUse(u, HRmWrite, i->Min.MoveCond.dst);
+         else
+            addHRegUse(u, HRmModify, i->Min.MoveCond.dst);
          addHRegUse(u, HRmRead, i->Min.MoveCond.src);
          addHRegUse(u, HRmRead, i->Min.MoveCond.cond);
          return;

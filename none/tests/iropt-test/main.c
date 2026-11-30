@@ -45,8 +45,9 @@ unsigned num_random_tests;
 int
 main(int argc, char *argv[])
 {
-// FIXME: temporarily until ppc and mips have been fixed
-#if !defined(__s390x__) && !defined(__i386__) && !defined(__x86_64__)
+// FIXME: temporarily until ppc has been fixed
+#if !defined(__s390x__) && !defined(__i386__) && !defined(__x86_64__) && \
+    !defined(__mips__)
    return 0;
 #endif
    assert(sizeof(long long) == 8);

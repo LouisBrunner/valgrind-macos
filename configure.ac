@@ -672,7 +672,7 @@ case "${host_os}" in
           ;;
         *)
           AC_MSG_RESULT([unsupported (${darwin_platform} ${kernel})])
-          AC_MSG_ERROR([Valgrind works on Darwin 12.x-25.x (Mac OS X 10.8-10.11, macOS 10.12-15.0, iOS 6-18 and macOS/iOS 27)])
+          AC_MSG_ERROR([Valgrind works on Darwin 12.x-27.x (Mac OS X 10.8-10.11, macOS 10.12-15.0, iOS 6-18 and macOS/iOS 26-27)])
           ;;
       esac
 
@@ -765,7 +765,7 @@ case "${host_os}" in
           ;;
         *)
           AC_MSG_RESULT([unsupported (${sdkversion})])
-          AC_MSG_ERROR([Valgrind works on Darwin 12.x-25.x (Mac OS X 10.8-10.11, macOS 10.12-15.0, iOS 6-18 and macOS/iOS 26)])
+          AC_MSG_ERROR([Valgrind works on Darwin 12.x-27.x (Mac OS X 10.8-10.11, macOS 10.12-15.0, iOS 6-18 and macOS/iOS 26-27)])
           ;;
       esac
       AC_MSG_RESULT([${sdkversion}])

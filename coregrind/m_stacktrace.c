@@ -1743,6 +1743,11 @@ UInt VG_(get_StackTrace_with_deltas)(
 #if defined(VGP_x86_linux)
                 VG_STREQ("_dl_sysinfo_int80", buf) ||
 #endif
+#if defined(VGP_mips32_linux)
+                VG_STREQ("__mips_syscall5", buf) ||
+                VG_STREQ("__mips_syscall6", buf) ||
+                VG_STREQ("__mips_syscall7", buf) ||
+#endif
                 VG_STREQ("__syscall_cancel", buf)) {
                start++;
                continue; // Maybe the next one is special too?

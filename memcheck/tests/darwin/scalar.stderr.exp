@@ -621,9 +621,9 @@ Syscall param shmdt(shmaddr) contains uninitialised byte(s)
 -----------------------------------------------------
 x2000109(265):         __NR_shmget 3s 0m
 -----------------------------------------------------
-
 Syscall param shmget(key) contains uninitialised byte(s)
    ...
+
 
 Syscall param shmget(size) contains uninitialised byte(s)
    ...

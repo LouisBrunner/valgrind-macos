@@ -593,6 +593,11 @@ static IRExpr* getXMMRegLane32F ( UInt xmmreg, Int laneno )
    return IRExpr_Get( xmmGuestRegLane32offset(xmmreg,laneno), Ity_F32 );
 }
 
+static IRExpr* getXMMRegLane16 ( UInt xmmreg, Int laneno )
+{
+   return IRExpr_Get( xmmGuestRegLane16offset(xmmreg,laneno), Ity_I16 );
+}
+
 static void putXMMReg ( UInt xmmreg, IRExpr* e )
 {
    vassert(typeOfIRExpr(irsb->tyenv,e) == Ity_V128);
@@ -8635,6 +8640,131 @@ static IRTemp math_PINSRB_128_x86 ( IRTemp v128, IRTemp u8, UInt imm8 )
    return res;
 }
 
+/* Helper for PMOVZXBD and PMOVSXBD.  */
+static Long dis_PMOVxXBD(Int delta, UChar sorb, Bool isZ)
+{
+  IRTemp srcVec = newTemp(Ity_V128);
+  IRTemp addr;
+  Int alen;
+  HChar dis_buf[50];
+  UChar modrm = getIByte(delta + 3);
+  UInt   rG     = gregOfRM(modrm);
+  UChar  how    = isZ ? 'z' : 's';
+  IRExpr *res;
+
+  if ( epartIsReg(modrm) ) {
+      UInt rE = eregOfRM(modrm);
+      assign( srcVec, getXMMReg(rE) );
+      delta += 1 + 3;
+      DIP( "pmov%cxbd %s,%s\n", how, nameXMMReg(rE), nameXMMReg(rG) );
+  } else {
+      addr = disAMode( &alen, sorb, delta + 3, dis_buf);
+      assign( srcVec,
+             unop( Iop_32UtoV128, loadLE( Ity_I32, mkexpr(addr) ) ) );
+      delta += alen + 3;
+      DIP( "pmov%cxbd %s,%s\n", how, dis_buf, nameXMMReg(rG) );
+  }
+
+  if (isZ)
+    res = binop(Iop_InterleaveLO8x16,
+                       IRExpr_Const(IRConst_V128(0)),
+                       binop(Iop_InterleaveLO8x16,
+                             IRExpr_Const(IRConst_V128(0)),
+                             mkexpr(srcVec)));
+
+  else
+    res = binop(Iop_SarN32x4,
+                binop(Iop_ShlN32x4,
+                      binop(Iop_InterleaveLO8x16,
+                            IRExpr_Const(IRConst_V128(0)),
+                            binop(Iop_InterleaveLO8x16,
+                                  IRExpr_Const(IRConst_V128(0)),
+                                  mkexpr(srcVec))),
+                      mkU8(24)),
+                mkU8(24));
+  putXMMReg( rG, res );
+  return delta;
+}
+
+/* Helper for PMOVZXDQ and PMOVSXDQ. Based on amd64 dis_PMOVxXDQ_128.  */
+static Int dis_PMOVxXDQ (Int delta, UChar sorb, Bool xIsZ )
+{
+   IRTemp addr   = IRTemp_INVALID;
+   Int    alen   = 0;
+   HChar  dis_buf[50];
+   IRTemp srcI64 = newTemp(Ity_I64);
+   IRTemp srcVec = newTemp(Ity_V128);
+   UChar  modrm  = getIByte(delta + 3);
+   const HChar  how = xIsZ ? 'z' : 's';
+   UInt   rG     = gregOfRM(modrm);
+   /* Compute both srcI64 -- the value to expand -- and srcVec -- same
+      thing in a V128, with arbitrary junk in the top 64 bits.  Use
+      one or both of them and let iropt clean up afterwards (as
+      usual). */
+   if ( epartIsReg(modrm) ) {
+      UInt rE = eregOfRM(modrm);
+      assign( srcVec, getXMMReg(rE) );
+      assign( srcI64, unop(Iop_V128to64, mkexpr(srcVec)) );
+      delta += 1 + 3;
+      DIP( "pmov%cxdq %s,%s\n", how, nameXMMReg(rE), nameXMMReg(rG) );
+   } else {
+      addr = disAMode( &alen, sorb, delta + 3, dis_buf );
+      assign( srcI64, loadLE(Ity_I64, mkexpr(addr)) );
+      assign( srcVec, unop( Iop_64UtoV128, mkexpr(srcI64)) );
+      delta += alen + 3;
+      DIP( "pmov%cxdq %s,%s\n", how, dis_buf, nameXMMReg(rG) );
+   }
+
+   IRExpr* res
+      = xIsZ /* do math for either zero or sign extend */
+        ? binop( Iop_InterleaveLO32x4,
+                 IRExpr_Const( IRConst_V128(0) ), mkexpr(srcVec) )
+        : binop( Iop_64HLtoV128,
+                 unop( Iop_32Sto64,
+                       unop( Iop_64HIto32, mkexpr(srcI64) ) ),
+                 unop( Iop_32Sto64,
+                       unop( Iop_64to32, mkexpr(srcI64) ) ) );
+   putXMMReg ( rG, res );
+   return delta;
+}
+
+/* Helper for PMOVZXWD and PMOVSXWD. Based on amd64 dis_PMOVxXWD_128.  */
+static Int dis_PMOVxXWD ( Int delta, UChar sorb, Bool xIsZ )
+{
+   IRTemp addr   = IRTemp_INVALID;
+   Int    alen   = 0;
+   HChar  dis_buf[50];
+   IRTemp srcVec = newTemp(Ity_V128);
+   UChar  modrm  = getIByte(delta + 3);
+   const HChar how = xIsZ ? 'z' : 's';
+   UInt   rG     = gregOfRM(modrm);
+
+   if ( epartIsReg(modrm) ) {
+      UInt rE = eregOfRM(modrm);
+      assign( srcVec, getXMMReg(rE) );
+      delta += 1 + 3;
+      DIP( "pmov%cxwd %s,%s\n", how, nameXMMReg(rE), nameXMMReg(rG) );
+   } else {
+      addr = disAMode( &alen, sorb, delta + 3, dis_buf );
+      assign( srcVec,
+              unop( Iop_64UtoV128, loadLE( Ity_I64, mkexpr(addr) ) ) );
+      delta += alen + 3;
+      DIP( "pmov%cxwd %s,%s\n", how, dis_buf, nameXMMReg(rG) );
+   }
+
+   IRExpr* res
+      = binop( Iop_InterleaveLO16x8,
+               IRExpr_Const( IRConst_V128(0) ), mkexpr(srcVec) );
+   if (!xIsZ)
+      res = binop(Iop_SarN32x4,
+                  binop(Iop_ShlN32x4, res, mkU8(16)), mkU8(16));
+
+   putXMMReg( gregOfRM(modrm), res );
+
+   return delta;
+}
+
+
 /*------------------------------------------------------------*/
 /*--- Disassemble a single instruction                     ---*/
 /*------------------------------------------------------------*/
@@ -14520,40 +14650,227 @@ DisResult disInstr_X86_WRK (
 
       goto decode_success;
    }
+
+   /* 66 0F 38 30 /r = PMOVZXBW xmm1, xmm2/m64
+      Packed Move with Zero Extend from Byte to Word (XMM) */
+   if (sz == 2
+       && insn[0] == 0x0F && insn[1] == 0x38
+       && insn[2] == 0x30) {
+      IRTemp srcVec = newTemp(Ity_V128);
+      modrm = insn[3];
+      UInt rG = gregOfRM(modrm);
+
+      if (epartIsReg(modrm)) {
+         UInt rE = eregOfRM(modrm);
+         assign( srcVec, getXMMReg(rE) );
+         DIP("pmovzxbw %s,%s\n", nameXMMReg(rE), nameXMMReg(rG));
+         delta += 1 + 3;
+      } else {
+         addr = disAMode( &alen, sorb, delta+3, dis_buf );
+         assign( srcVec,
+                 unop( Iop_64UtoV128, loadLE( Ity_I64, mkexpr(addr) ) ) );
+         DIP("pmovzxbw %s,%s\n", dis_buf, nameXMMReg(rG));
+         delta += alen + 3;
+      }
+
+      putXMMReg( rG, binop(Iop_InterleaveLO8x16,
+                           IRExpr_Const( IRConst_V128(0) ), mkexpr(srcVec) ) );
+
+      goto decode_success;
+   }
+
    /* 66 0F 38 21 /r = PMOVSXBD xmm1, xmm2/m32
          Packed Move with Sign Extend from Byte to DWord (XMM) */
    if (sz == 2
        && insn[0] == 0x0F && insn[1] == 0x38
        && insn[2] == 0x21) {
-       IRTemp srcVec = newTemp(Ity_V128);
-       modrm         = insn[3];
-       UInt   rG     = gregOfRM(modrm);
-       if ( epartIsReg(modrm) ) {
-           UInt rE = eregOfRM(modrm);
-           assign( srcVec, getXMMReg(rE) );
-           delta += 1 + 3;
-           DIP( "pmovsxbd %s,%s\n", nameXMMReg(rE), nameXMMReg(rG) );
-       } else {
-           addr = disAMode( &alen, sorb, delta + 3, dis_buf);
-           assign( srcVec,
-                  unop( Iop_32UtoV128, loadLE( Ity_I32, mkexpr(addr) ) ) );
-           delta += alen + 3;
-           DIP( "pmovsxbd %s,%s\n", dis_buf, nameXMMReg(rG) );
-       }
-       putXMMReg( rG,
-                 binop(Iop_SarN32x4,
-                       binop(Iop_ShlN32x4,
-                             binop(Iop_InterleaveLO8x16,
-                                   IRExpr_Const(IRConst_V128(0)),
-                                   binop(Iop_InterleaveLO8x16,
-                                         IRExpr_Const(IRConst_V128(0)),
-                                         mkexpr(srcVec))),
-                             mkU8(24)),
-                       mkU8(24)) );
+
+       delta = dis_PMOVxXBD(delta, sorb, False);
+       goto decode_success;
+   }
+   /* 66 0F 38 31 /r = PMOVZXBD xmm1, xmm2/m32
+         Packed Move with Zero Extend from Byte to DWord (XMM) */
+   if (sz == 2
+       && insn[0] == 0x0F && insn[1] == 0x38
+       && insn[2] == 0x31) {
+
+       delta = dis_PMOVxXBD(delta, sorb, True);
 
        goto decode_success;
    }
 
+   /* 66 0F 38 25 /r = PMOVSXDQ xmm1, xmm2/m64
+      Packed Move with Sign Extend from DWord to QWord (XMM) */
+   if (sz == 2
+       && insn[0] == 0x0F && insn[1] == 0x38
+       && insn[2] == 0x25) {
+      delta = dis_PMOVxXDQ(delta, sorb, False);
+      goto decode_success;
+   }
+
+   /* 66 0F 38 35 /r = PMOVZXDQ xmm1, xmm2/m64
+      Packed Move with Zero Extend from DWord to QWord (XMM) */
+   if (sz == 2
+       && insn[0] == 0x0F && insn[1] == 0x38
+       && insn[2] == 0x35) {
+      delta = dis_PMOVxXDQ(delta, sorb, True);
+      goto decode_success;
+   }
+
+   /* 66 0F 38 34 /r = PMOVZXWQ xmm1, xmm2/m32
+      Packed Move with Zero Extend from Word to QWord (XMM) */
+   if (sz == 2
+       && insn[0] == 0x0F && insn[1] == 0x38
+       && insn[2] == 0x34) {
+      IRTemp srcVec;
+      UInt   rG;
+      modrm  = insn[3];
+      srcVec = newTemp(Ity_V128);
+      rG     = gregOfRM(modrm);
+
+      if ( epartIsReg( modrm ) ) {
+         UInt rE = eregOfRM(modrm);
+         assign( srcVec, getXMMReg(rE) );
+         delta += 1 + 3;
+         DIP( "pmovzxwq %s,%s\n", nameXMMReg(rE), nameXMMReg(rG) );
+      } else {
+         addr = disAMode( &alen, sorb, delta + 3, dis_buf );
+         assign( srcVec,
+                 unop( Iop_32UtoV128, loadLE( Ity_I32, mkexpr(addr) ) ) );
+         delta += alen + 3;
+         DIP( "pmovzxwq %s,%s\n", dis_buf, nameXMMReg(rG) );
+      }
+
+      IRTemp zeroVec = newTemp( Ity_V128 );
+      assign( zeroVec, IRExpr_Const( IRConst_V128(0) ) );
+
+      putXMMReg( rG, binop( Iop_InterleaveLO16x8,
+                            mkexpr(zeroVec),
+                            binop( Iop_InterleaveLO16x8,
+                                   mkexpr(zeroVec), mkexpr(srcVec) ) ) );
+
+      goto decode_success;
+   }
+
+   /* 66 0F 38 24 /r = PMOVSXWQ xmm1, xmm2/m32
+      Packed Move with Sign Extend from Word to QWord (XMM) */
+   if (sz == 2
+       && insn[0] == 0x0F && insn[1] == 0x38
+       && insn[2] == 0x24) {
+      IRTemp srcBytes;
+      UInt   rG;
+      modrm    = insn[3];
+      srcBytes = newTemp(Ity_I32);
+      rG       = gregOfRM(modrm);
+
+      if ( epartIsReg( modrm ) ) {
+         UInt rE = eregOfRM(modrm);
+         assign( srcBytes, getXMMRegLane32( rE, 0 ) );
+         delta += 1 + 3;
+         DIP( "pmovsxwq %s,%s\n", nameXMMReg(rE), nameXMMReg(rG) );
+      } else {
+         addr = disAMode( &alen, sorb, delta + 3, dis_buf );
+         assign( srcBytes, loadLE( Ity_I32, mkexpr(addr) ) );
+         delta += alen + 3;
+         DIP( "pmovsxwq %s,%s\n", dis_buf, nameXMMReg(rG) );
+      }
+
+      putXMMReg( rG, binop( Iop_64HLtoV128,
+                            unop( Iop_16Sto64,
+                                  unop( Iop_32HIto16, mkexpr(srcBytes) ) ),
+                            unop( Iop_16Sto64,
+                                  unop( Iop_32to16, mkexpr(srcBytes) ) ) ) );
+
+      goto decode_success;
+   }
+
+   /* 66 0F 38 23 /r = PMOVSXWD xmm1, xmm2/m64
+      Packed Move with Sign Extend from Word to DWord (XMM) */
+   if (sz == 2
+       && insn[0] == 0x0F && insn[1] == 0x38
+       && insn[2] == 0x23) {
+      delta = dis_PMOVxXWD(delta, sorb, False);
+      goto decode_success;
+   }
+
+   /* 66 0F 38 33 /r = PMOVZXWD xmm1, xmm2/m64
+      Packed Move with Zero Extend from Word to DWord (XMM) */
+   if (sz == 2
+       && insn[0] == 0x0F && insn[1] == 0x38
+       && insn[2] == 0x33) {
+      delta = dis_PMOVxXWD(delta, sorb, True);
+      goto decode_success;
+   }
+
+   /* 66 0F 38 22 /r = PMOVSXBQ xmm1, xmm2/m16
+      Packed Move with Sign Extend from Byte to QWord (XMM) */
+   if (sz == 2
+       && insn[0] == 0x0F && insn[1] == 0x38
+       && insn[2] == 0x22) {
+      IRTemp srcBytes;
+      UInt   rG;
+      modrm    = insn[3];
+      srcBytes = newTemp(Ity_I16);
+      rG       = gregOfRM(modrm);
+
+      if ( epartIsReg(modrm) ) {
+         UInt rE = eregOfRM(modrm);
+         assign( srcBytes, getXMMRegLane16( rE, 0 ) );
+         delta += 1 + 3;
+         DIP( "pmovsxbq %s,%s\n", nameXMMReg(rE), nameXMMReg(rG) );
+      } else {
+         addr = disAMode( &alen, sorb, delta + 3, dis_buf );
+         assign( srcBytes, loadLE( Ity_I16, mkexpr(addr) ) );
+         delta += alen + 3;
+         DIP( "pmovsxbq %s,%s\n", dis_buf, nameXMMReg(rG) );
+      }
+
+      putXMMReg( rG, binop( Iop_64HLtoV128,
+                            unop( Iop_8Sto64,
+                                  unop( Iop_16HIto8, mkexpr(srcBytes) ) ),
+                            unop( Iop_8Sto64,
+                                  unop( Iop_16to8, mkexpr(srcBytes) ) ) ) );
+
+      goto decode_success;
+   }
+
+   /* 66 0F 38 32 /r = PMOVZXBQ xmm1, xmm2/m16
+      Packed Move with Zero Extend from Byte to QWord (XMM) */
+   if (sz == 2
+       && insn[0] == 0x0F && insn[1] == 0x38
+       && insn[2] == 0x32) {
+      IRTemp srcVec;
+      UInt   rG;
+      modrm    = insn[3];
+      srcVec   = newTemp(Ity_V128);
+      rG       = gregOfRM(modrm);
+
+      if ( epartIsReg(modrm) ) {
+         UInt rE = eregOfRM(modrm);
+         assign( srcVec, getXMMReg(rE) );
+         delta += 1 + 3;
+         DIP( "pmovzxbq %s,%s\n", nameXMMReg(rE), nameXMMReg(rG) );
+      } else {
+         addr = disAMode( &alen, sorb, delta + 3, dis_buf );
+         assign( srcVec,
+                 unop( Iop_32UtoV128,
+                       unop( Iop_16Uto32,
+                             loadLE( Ity_I16, mkexpr(addr) ) ) ) );
+         delta += alen + 3;
+         DIP( "pmovzxbq %s,%s\n", dis_buf, nameXMMReg(rG) );
+      }
+
+      IRTemp zeroVec = newTemp(Ity_V128);
+      assign( zeroVec, IRExpr_Const( IRConst_V128(0) ) );
+      putXMMReg( rG, binop( Iop_InterleaveLO8x16,
+                   mkexpr(zeroVec),
+                   binop( Iop_InterleaveLO8x16,
+                          mkexpr(zeroVec),
+                          binop( Iop_InterleaveLO8x16,
+                                 mkexpr(zeroVec), mkexpr(srcVec) ) ) ) );
+
+      goto decode_success;
+   }
    /* 66 0F 3A 0B /r ib = ROUNDSD imm8, xmm2/m64, xmm1
       66 0F 3A 0A /r ib = ROUNDSS imm8, xmm2/m32, xmm1
    */
@@ -16561,6 +16878,14 @@ DisResult disInstr_X86_WRK (
          IRDirty* d     = NULL;
          void*    fAddr = NULL;
          const HChar* fName = NULL;
+         if ((archinfo->hwcaps & VEX_HWCAPS_X86_SSE41) &&
+             (archinfo->hwcaps & VEX_HWCAPS_X86_SSE42) &&
+             (archinfo->hwcaps & VEX_HWCAPS_X86_LZCNT) &&
+             (archinfo->hwcaps & VEX_HWCAPS_X86_POPCNT)) {
+             fName = "x86g_dirtyhelper_CPUID_sse42";
+             fAddr = &x86g_dirtyhelper_CPUID_sse42;
+         }
+         else
          if (archinfo->hwcaps & VEX_HWCAPS_X86_SSE3) {
             fName = "x86g_dirtyhelper_CPUID_sse3";
             fAddr = &x86g_dirtyhelper_CPUID_sse3; 

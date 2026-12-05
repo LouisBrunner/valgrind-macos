@@ -243,7 +243,7 @@ void ML_(ppDiCfSI) ( const XArray* /* of CfiExpr */ exprs,
    SHOW_HOW(si_m->f6_how, si_m->f6_off);
    VG_(printf)(" F7=");
    SHOW_HOW(si_m->f7_how, si_m->f7_off);
-#  elif defined(VGA_mips32) || defined(VGA_mips64) || defined(VGA_nanomips)
+#  elif defined(VGA_mips32) || defined(VGA_mips64)
    VG_(printf)(" SP=");
    SHOW_HOW(si_m->sp_how, si_m->sp_off);
    VG_(printf)(" FP=");
@@ -469,7 +469,8 @@ static void addLoc ( struct _DebugInfo* di, DiLoc* loc, UInt fndn_ix )
    if (di->loctab_used > 0) {
       DiLoc *previous = &di->loctab[di->loctab_used - 1];
       if ((previous->lineno == loc->lineno)
-          && (previous->addr + previous->size == loc->addr)) {
+          && (previous->addr + previous->size == loc->addr)
+          && ML_(fndn_ix) (di, di->loctab_used - 1) == fndn_ix) {
          if (previous->size + loc->size <= MAX_LOC_SIZE) {
             TRACE_LOCTAB_CANON ("addLoc merging", previous, loc);
             previous->size += loc->size;

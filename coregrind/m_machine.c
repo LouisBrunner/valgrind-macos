@@ -136,7 +136,7 @@ void VG_(get_UnwindStartRegs) ( /*OUT*/UnwindStartRegs* regs,
       = VG_(threads)[tid].arch.vex.guest_v6.w64[0];
    regs->misc.S390X.r_f7
       = VG_(threads)[tid].arch.vex.guest_v7.w64[0];
-#  elif defined(VGA_mips32) || defined(VGP_nanomips_linux)
+#  elif defined(VGA_mips32)
    regs->r_pc = VG_(threads)[tid].arch.vex.guest_PC;
    regs->r_sp = VG_(threads)[tid].arch.vex.guest_r29;
    regs->misc.MIPS32.r30
@@ -311,7 +311,7 @@ static void apply_to_GPs_of_tid(ThreadId tid, void (*f)(ThreadId,
    (*f)(tid, "r13", vex->guest_r13);
    (*f)(tid, "r14", vex->guest_r14);
    (*f)(tid, "r15", vex->guest_r15);
-#elif defined(VGA_mips32) || defined(VGA_mips64) || defined(VGP_nanomips_linux)
+#elif defined(VGA_mips32) || defined(VGA_mips64)
    (*f)(tid, "r0" , vex->guest_r0 );
    (*f)(tid, "r1" , vex->guest_r1 );
    (*f)(tid, "r2" , vex->guest_r2 );
@@ -912,7 +912,8 @@ Bool VG_(machine_get_hwcaps)( void )
    LibVEX_default_VexArchInfo(&vai);
 
 #if defined(VGA_x86)
-   { Bool have_sse1, have_sse2, have_sse3, have_cx8, have_lzcnt, have_mmxext;
+   { Bool have_sse1, have_sse2, have_sse3, have_cx8, have_lzcnt;
+     Bool have_popcnt, have_mmxext, have_sse41, have_sse42;
      UInt eax, ebx, ecx, edx, max_extended;
      HChar vstr[13];
      vstr[0] = 0;
@@ -942,6 +943,9 @@ Bool VG_(machine_get_hwcaps)( void )
      have_sse1 = (edx & (1<<25)) != 0; /* True => have sse insns */
      have_sse2 = (edx & (1<<26)) != 0; /* True => have sse2 insns */
      have_sse3 = (ecx & (1<<0)) != 0;  /* True => have sse3 insns */
+     have_sse41 = (ecx & (1<<19)) != 0; /* True => have sse41 insns */
+     have_sse42 = (ecx & (1<<20)) != 0; /* True => have_sse42 insns */
+     have_popcnt = (ecx & (1<<23)) != 0; /* True => have_popcnt insn */
 
      /* cmpxchg8b is a minimum requirement now; if we don't have it we
         must simply give up.  But all CPUs since Pentium-I have it, so
@@ -990,7 +994,18 @@ Bool VG_(machine_get_hwcaps)( void )
      va = VexArchX86;
      vai.endness = VexEndnessLE;
 
-     if (have_sse3 && have_sse2 && have_sse1 && have_mmxext) {
+     if (have_sse41 && have_sse42 && have_lzcnt && have_popcnt
+         && have_sse3 && have_sse2 && have_sse1 && have_mmxext) {
+        vai.hwcaps  = VEX_HWCAPS_X86_MMXEXT;
+        vai.hwcaps |= VEX_HWCAPS_X86_SSE1;
+        vai.hwcaps |= VEX_HWCAPS_X86_SSE2;
+        vai.hwcaps |= VEX_HWCAPS_X86_SSE3;
+        vai.hwcaps |= VEX_HWCAPS_X86_LZCNT;
+        vai.hwcaps |= VEX_HWCAPS_X86_POPCNT;
+        vai.hwcaps |= VEX_HWCAPS_X86_SSE41;
+        vai.hwcaps |= VEX_HWCAPS_X86_SSE42;
+        VG_(machine_x86_have_mxcsr) = 1;
+     } else if (have_sse3 && have_sse2 && have_sse1 && have_mmxext) {
         vai.hwcaps  = VEX_HWCAPS_X86_MMXEXT;
         vai.hwcaps |= VEX_HWCAPS_X86_SSE1;
         vai.hwcaps |= VEX_HWCAPS_X86_SSE2;
@@ -2246,26 +2261,6 @@ Bool VG_(machine_get_hwcaps)( void )
      return True;
    }
 
-#elif defined(VGP_nanomips_linux)
-   {
-     va = VexArchNANOMIPS;
-     vai.hwcaps = 0;
-
-#    if defined(VKI_LITTLE_ENDIAN)
-     vai.endness = VexEndnessLE;
-#    elif defined(VKI_BIG_ENDIAN)
-     vai.endness = VexEndnessBE;
-#    else
-     vai.endness = VexEndness_INVALID;
-#    endif
-
-     VG_(debugLog)(1, "machine", "hwcaps = 0x%x\n", vai.hwcaps);
-
-     VG_(machine_get_cache_info)(&vai);
-
-     return True;
-   }
-
 #elif defined(VGA_riscv64)
    {
      va = VexArchRISCV64;
@@ -2413,7 +2408,7 @@ Int VG_(machine_get_size_of_largest_guest_register) ( void )
    /* ARM64 always has Neon, AFAICS. */
    return 16;
 
-#  elif defined(VGA_mips32) || defined(VGP_nanomips_linux)
+#  elif defined(VGA_mips32)
    /* The guest state implies 4, but that can't really be true, can
       it? */
    return 8;
@@ -2441,7 +2436,7 @@ void* VG_(fnptr_to_fnentry)( void* f )
       || defined(VGP_s390x_linux) || defined(VGP_mips32_linux) \
       || defined(VGP_mips64_linux) || defined(VGP_arm64_linux) \
       || defined(VGP_x86_solaris) || defined(VGP_amd64_solaris) \
-      || defined(VGP_nanomips_linux) || defined(VGP_riscv64_linux)
+      || defined(VGP_riscv64_linux)
    return f;
 #  elif defined(VGP_ppc64be_linux)
    /* ppc64-linux uses the AIX scheme, in which f is a pointer to a

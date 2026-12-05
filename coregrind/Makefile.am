@@ -425,7 +425,6 @@ COREGRIND_SOURCES_COMMON = \
 	m_dispatch/dispatch-s390x-linux.S \
 	m_dispatch/dispatch-mips32-linux.S \
 	m_dispatch/dispatch-mips64-linux.S \
-	m_dispatch/dispatch-nanomips-linux.S \
 	m_dispatch/dispatch-riscv64-linux.S \
 	m_dispatch/dispatch-x86-freebsd.S \
 	m_dispatch/dispatch-amd64-freebsd.S \
@@ -454,7 +453,6 @@ COREGRIND_SOURCES_COMMON = \
 	m_gdbserver/valgrind-low-s390x.c \
 	m_gdbserver/valgrind-low-mips32.c \
 	m_gdbserver/valgrind-low-mips64.c \
-	m_gdbserver/valgrind-low-nanomips.c \
 	m_gdbserver/valgrind-low-riscv64.c \
 	m_gdbserver/version.c \
 	m_initimg/initimg-linux.c \
@@ -486,7 +484,6 @@ COREGRIND_SOURCES_COMMON = \
 	m_sigframe/sigframe-s390x-linux.c \
 	m_sigframe/sigframe-mips32-linux.c \
 	m_sigframe/sigframe-mips64-linux.c \
-	m_sigframe/sigframe-nanomips-linux.c \
 	m_sigframe/sigframe-riscv64-linux.c \
 	m_sigframe/sigframe-x86-darwin.c \
 	m_sigframe/sigframe-amd64-darwin.c \
@@ -502,7 +499,6 @@ COREGRIND_SOURCES_COMMON = \
 	m_syswrap/syscall-s390x-linux.S \
 	m_syswrap/syscall-mips32-linux.S \
 	m_syswrap/syscall-mips64-linux.S \
-	m_syswrap/syscall-nanomips-linux.S \
 	m_syswrap/syscall-riscv64-linux.S \
 	m_syswrap/syscall-x86-freebsd.S \
 	m_syswrap/syscall-amd64-freebsd.S \
@@ -531,7 +527,6 @@ COREGRIND_SOURCES_COMMON = \
 	m_syswrap/syswrap-s390x-linux.c \
 	m_syswrap/syswrap-mips32-linux.c \
 	m_syswrap/syswrap-mips64-linux.c \
-	m_syswrap/syswrap-nanomips-linux.c \
 	m_syswrap/syswrap-riscv64-linux.c \
 	m_syswrap/syswrap-x86-darwin.c \
 	m_syswrap/syswrap-amd64-darwin.c \
@@ -852,10 +847,16 @@ gdbscripts_DATA  = m_gdbserver/valgrind-monitor.py
 gdbscripts_DATA += m_gdbserver/valgrind-monitor-def.py
 endif
 
+if GDBINIT
+gdbinitdir = @VG_GDBINIT_DIR@
+gdbinit_DATA = m_gdbserver/valgrind-vgdb.py
+endif
+
 # so as to make sure these get copied into the tarball
 EXTRA_DIST  += $(GDBSERVER_XML_FILES)
 EXTRA_DIST  += m_gdbserver/valgrind-monitor.py
 EXTRA_DIST  += m_gdbserver/valgrind-monitor-def.py
+EXTRA_DIST  += m_gdbserver/valgrind-vgdb.py
 
 #----------------------------------------------------------------------------
 # General stuff

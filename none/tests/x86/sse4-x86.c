@@ -339,6 +339,16 @@ int main(void)
    test_EXTRACTPS();
    test_PEXTRB();
    test_PEXTRW();
+   test_PMOVZXBD();
+   test_PMOVSXDQ();
+   test_PMOVZXDQ();
+   test_PMOVZXWQ();
+   test_PMOVSXWQ();
+   test_PMOVSXWD();
+   test_PMOVZXWD();
+   test_PMOVZXBW();
+   test_PMOVSXBQ();
+   test_PMOVZXBQ();
 
    return 0;
 }

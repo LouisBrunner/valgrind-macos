@@ -550,10 +550,7 @@ Syscall param posix_spawn(pid) contains uninitialised byte(s)
 Syscall param posix_spawn(path) contains uninitialised byte(s)
    ...
 
-Syscall param posix_spawn(file_actions) contains uninitialised byte(s)
-   ...
-
-Syscall param posix_spawn(attrp) contains uninitialised byte(s)
+Syscall param posix_spawn(adesc) contains uninitialised byte(s)
    ...
 
 Syscall param posix_spawn(argv) contains uninitialised byte(s)
@@ -624,9 +621,9 @@ Syscall param shmdt(shmaddr) contains uninitialised byte(s)
 -----------------------------------------------------
 x2000109(265):         __NR_shmget 3s 0m
 -----------------------------------------------------
-
 Syscall param shmget(key) contains uninitialised byte(s)
    ...
+
 
 Syscall param shmget(size) contains uninitialised byte(s)
    ...

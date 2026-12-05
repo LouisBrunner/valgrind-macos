@@ -299,16 +299,6 @@ static void run_a_thread_NORETURN ( Word tidW )
          : "r" (VgTs_Empty), "n" (__NR_exit), "m" (tst->os_state.exitcode)
          : "cc", "memory" , "v0", "a0"
       );
-#elif defined(VGP_nanomips_linux)
-      asm volatile (
-         "sw   %1, %0   \n\t"    /* set tst->status = VgTs_Empty */
-         "li   $t4, %2  \n\t"    /* set t4 = __NR_exit */
-         "lw   $a0, %3  \n\t"    /* set a0 = tst->os_state.exitcode */
-         "syscall[32]   \n\t"    /* exit(tst->os_state.exitcode) */
-         : "=m" (tst->status)
-         : "r" (VgTs_Empty), "n" (__NR_exit), "m" (tst->os_state.exitcode)
-         : "memory" , "$t4", "$a0"
-      );
 #elif defined(VGP_riscv64_linux)
       asm volatile (
          "sw   %1, %0\n"      /* set tst->status = VgTs_Empty */
@@ -537,13 +527,6 @@ static SysRes clone_new_thread ( Word (*fn)(void *),
    /* High half word64 is syscall return value.  Low half is
       the entire CR, from which we need to extract CR0.SO. */
    res = VG_ (mk_SysRes_mips32_linux) (/*val */ ret, 0, /*errflag */ 0);
-#elif defined(VGP_nanomips_linux)
-   UInt ret = 0;
-   ctst->arch.vex.guest_r4 = 0;
-   ret = do_syscall_clone_nanomips_linux
-      (ML_(start_thread_NORETURN), stack, flags, ctst,
-       child_tidptr, parent_tidptr, NULL);
-   res = VG_ (mk_SysRes_nanomips_linux) (ret);
 #elif defined(VGP_riscv64_linux)
    ULong a0;
    ctst->arch.vex.guest_x10 = 0;
@@ -610,7 +593,7 @@ static SysRes setup_child_tls (ThreadId ctid, Addr tlsaddr)
 #elif defined(VGP_mips64_linux)
    ctst->arch.vex.guest_ULR = tlsaddr;
    ctst->arch.vex.guest_r27 = tlsaddr;
-#elif defined(VGP_mips32_linux) || defined(VGP_nanomips_linux)
+#elif defined(VGP_mips32_linux)
    ctst->arch.vex.guest_ULR = tlsaddr;
    ctst->arch.vex.guest_r27 = tlsaddr;
 #elif defined(VGP_riscv64_linux)
@@ -773,9 +756,9 @@ static SysRes ML_(do_fork_clone) ( ThreadId tid, UInt flags,
     || defined(VGP_ppc64be_linux) || defined(VGP_ppc64le_linux)	\
     || defined(VGP_arm_linux) || defined(VGP_mips32_linux) \
     || defined(VGP_mips64_linux) || defined(VGP_arm64_linux) \
-    || defined(VGP_nanomips_linux) || defined(VGP_riscv64_linux)
-   res = VG_(do_syscall5)( __NR_clone, flags,
-                           (UWord)NULL, (UWord)parent_tidptr,
+    || defined(VGP_riscv64_linux)
+   res = VG_(do_syscall5)( __NR_clone, flags, 
+                           (UWord)NULL, (UWord)parent_tidptr, 
                            (UWord)NULL, (UWord)child_tidptr );
 #elif defined(VGP_amd64_linux)
    /* note that the last two arguments are the opposite way round to x86 and
@@ -841,7 +824,7 @@ PRE(sys_clone)
     || defined(VGP_ppc64be_linux) || defined(VGP_ppc64le_linux)	\
     || defined(VGP_arm_linux) || defined(VGP_mips32_linux) \
     || defined(VGP_mips64_linux) || defined(VGP_arm64_linux) \
-    || defined(VGP_nanomips_linux) || defined(VGP_riscv64_linux)
+    || defined(VGP_riscv64_linux)
 #define ARG_CHILD_TIDPTR ARG5
 #define PRA_CHILD_TIDPTR PRA5
 #define ARG_TLS          ARG4
@@ -1584,6 +1567,33 @@ PRE(sys_prctl)
    case VKI_PR_CAPBSET_DROP:
       PRE_REG_READ2(int, "prctl", int, option, int, capability);
       break;
+   case VKI_PR_GET_AUXV: {
+      /* Like /proc/self/auxv, return the client's auxv, not the tool's. */
+      PRE_REG_READ5(int, "prctl", int, option, void *, auxv,
+                    unsigned long, size, unsigned long, arg4,
+                    unsigned long, arg5);
+      *flags &= ~SfMayBlock;
+      SysRes res = VG_(do_syscall5)(__NR_prctl, VKI_PR_GET_AUXV, 0, 0,
+                                    ARG4, ARG5);
+      if (sr_isError(res)) {
+         SET_STATUS_from_SysRes(res);
+         break;
+      }
+      Long auxv_size = VG_(fsize)(VG_(cl_auxv_fd));
+      vg_assert(auxv_size > 0);
+      SizeT len = VG_MIN((SizeT)ARG3, (SizeT)auxv_size);
+      if (len > 0) {
+         PRE_MEM_WRITE("prctl(get-auxv)", ARG2, len);
+         res = VG_(pread)(VG_(cl_auxv_fd), (void *)(Addr)ARG2, len, 0);
+         if (sr_isError(res) || sr_Res(res) != len) {
+            SET_STATUS_Failure(VKI_EFAULT);
+            break;
+         }
+         POST_MEM_WRITE(ARG2, len);
+      }
+      SET_STATUS_Success(auxv_size);
+      break;
+   }
    default:
       PRE_REG_READ5(long, "prctl",
                     int, option, unsigned long, arg2, unsigned long, arg3,
@@ -4841,8 +4851,7 @@ POST(sys_sigpending)
 // (XXX: so how is it that PRE(sys_sigpending) above doesn't need
 // conditional compilation like this?)
 #if defined(VGP_x86_linux) || defined(VGP_ppc32_linux) \
-    || defined(VGP_arm_linux) || defined(VGP_mips32_linux) \
-    || defined(VGP_nanomips_linux)
+    || defined(VGP_arm_linux) || defined(VGP_mips32_linux)
 PRE(sys_sigprocmask)
 {
    vki_old_sigset_t* set;
@@ -6582,7 +6591,6 @@ PRE(sys_utimensat_time64)
    }
 }
 
-#if !defined(VGP_nanomips_linux)
 PRE(sys_newfstatat)
 {
    FUSE_COMPATIBLE_MAY_BLOCK();
@@ -6605,7 +6613,6 @@ POST(sys_newfstatat)
 {
    POST_MEM_WRITE( ARG3, sizeof(struct vki_stat) );
 }
-#endif
 
 PRE(sys_unlinkat)
 {
@@ -7517,8 +7524,7 @@ POST(sys_lookup_dcookie)
 #endif
 
 #if defined(VGP_amd64_linux) || defined(VGP_s390x_linux)        \
-      || defined(VGP_arm64_linux) || defined(VGP_nanomips_linux) \
-      || defined(VGP_riscv64_linux)
+      || defined(VGP_arm64_linux) || defined(VGP_riscv64_linux)
 PRE(sys_lookup_dcookie)
 {
    *flags |= SfMayBlock;
@@ -8041,6 +8047,8 @@ PRE(sys_ioctl)
       break;
    case VKI_TIOCSPTLCK: /* Lock/unlock Pty */
       PRE_MEM_READ( "ioctl(TIOCSPTLCK)", ARG3, sizeof(int) );
+      break;
+   case VKI_TIOCGPTPEER: /* Safely open the slave */
       break;
    case VKI_FIONBIO:
       PRE_MEM_READ( "ioctl(FIONBIO)",    ARG3, sizeof(int) );
@@ -11350,6 +11358,10 @@ POST(sys_ioctl)
    case VKI_TIOCSCTTY:
       break;
    case VKI_TIOCSPTLCK: /* Lock/unlock Pty */
+      break;
+   case VKI_TIOCGPTPEER: /* Safely open the slave */
+      if (VG_(clo_track_fds))
+         ML_(record_fd_open_nameless)(tid, RES);
       break;
    case VKI_FIONBIO:
       break;

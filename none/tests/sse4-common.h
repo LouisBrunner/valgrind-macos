@@ -2515,6 +2515,105 @@ static inline void test_PMOVSXBW ( void )
    }
 }
 
+static inline void test_PMOVSXDQ ( void )
+{
+   V128 src, dst;
+   Int i;
+   for (i = 0; i < 10; i++) {
+      randV128(&src);
+      randV128(&dst);
+      DO_mandr_r("pmovsxdq", src, dst);
+   }
+}
+
+static inline void test_PMOVZXDQ ( void )
+{
+   V128 src, dst;
+   Int i;
+   for (i = 0; i < 10; i++) {
+      randV128(&src);
+      randV128(&dst);
+      DO_mandr_r("pmovzxdq", src, dst);
+   }
+}
+
+static inline void test_PMOVZXWQ ( void )
+{
+   V128 src, dst;
+   Int i;
+   for (i = 0; i < 10; i++) {
+      randV128(&src);
+      randV128(&dst);
+      DO_mandr_r("pmovzxwq", src, dst);
+   }
+}
+
+static inline void test_PMOVSXWQ ( void )
+{
+   V128 src, dst;
+   Int i;
+   for (i = 0; i < 10; i++) {
+      randV128(&src);
+      randV128(&dst);
+      DO_mandr_r("pmovsxwq", src, dst);
+   }
+}
+
+static inline void test_PMOVSXWD ( void )
+{
+   V128 src, dst;
+   Int i;
+   for (i = 0; i < 10; i++) {
+      randV128(&src);
+      randV128(&dst);
+      DO_mandr_r("pmovsxwd", src, dst);
+   }
+}
+
+static inline void test_PMOVZXWD ( void )
+{
+   V128 src, dst;
+   Int i;
+   for (i = 0; i < 10; i++) {
+      randV128(&src);
+      randV128(&dst);
+      DO_mandr_r("pmovzxwd", src, dst);
+   }
+}
+
+static inline void test_PMOVZXBW ( void )
+{
+   V128 src, dst;
+   Int i;
+   for (i = 0; i < 10; i++) {
+      randV128(&src);
+      randV128(&dst);
+      DO_mandr_r("pmovzxbw", src, dst);
+   }
+}
+
+static inline void test_PMOVSXBQ ( void )
+{
+   V128 src, dst;
+   Int i;
+   for (i = 0; i < 10; i++) {
+      randV128(&src);
+      randV128(&dst);
+      DO_mandr_r("pmovsxbq", src, dst);
+   }
+}
+
+static inline void test_PMOVZXBQ ( void )
+{
+   V128 src, dst;
+   Int i;
+   for (i = 0; i < 10; i++) {
+      randV128(&src);
+      randV128(&dst);
+      DO_mandr_r("pmovzxbq", src, dst);
+   }
+}
+
 static inline void test_INSERTPS ( void )
 {
    V128 src, dst;
@@ -3379,6 +3478,17 @@ static inline void test_PEXTRW ( void )
    DO_imm_r_to_mandrscalar("pextrw", 5, src, "d");
    DO_imm_r_to_mandrscalar("pextrw", 6, src, "d");
    DO_imm_r_to_mandrscalar("pextrw", 7, src, "d");
+}
+
+static inline void test_PMOVZXBD ( void )
+{
+   V128 src, dst;
+   Int i;
+   for (i = 0; i < 10; i++) {
+      randV128(&src);
+      randV128(&dst);
+      DO_mandr_r("pmovzxbd", src, dst);
+   }
 }
 
 #endif /* __SSE4_COMMON_H */

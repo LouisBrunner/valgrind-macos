@@ -782,8 +782,10 @@ static int sigint = 0;
 static int sigterm = 0;
 static int sigpipe = 0;
 static int sighup = 0;
-static int sigusr1 = 0;
+#if defined(VGPV_arm_linux_android) || defined(VGPV_x86_linux_android) \
+ || defined(VGPV_mips32_linux_android) || defined(VGPV_arm64_linux_android)
 static int sigalrm = 0;
+#endif
 static int sigusr1_fd = -1;
 static pthread_t invoke_gdbserver_in_valgrind_thread;
 
@@ -793,7 +795,6 @@ void received_signal(int signum)
    if (signum == SIGINT)
       sigint++;
    else if (signum == SIGUSR1) {
-      sigusr1++;
       if (sigusr1_fd >= 0) {
          char control_c = '\003';
          write_buf(sigusr1_fd, &control_c, 1,
@@ -809,11 +810,11 @@ void received_signal(int signum)
    } else if (signum == SIGPIPE) {
       sigpipe++;
    } else if (signum == SIGALRM) {
-      sigalrm++;
 #if defined(VGPV_arm_linux_android) \
-    || defined(VGPV_x86_linux_android) \
-    || defined(VGPV_mips32_linux_android) \
-    || defined(VGPV_arm64_linux_android)
+      || defined(VGPV_x86_linux_android) \
+         || defined(VGPV_mips32_linux_android) \
+         || defined(VGPV_arm64_linux_android)
+      sigalrm++;
       /* Android has no pthread_cancel. As it also does not have
          an invoker implementation, there is no need for cleanup action.
          So, we just do nothing. */
@@ -1463,8 +1464,11 @@ void do_multi_mode(int check_trials, int in_port)
                         "QCatchSyscalls+;"
                         /* Just report support always. */
                         "qXfer:auxv:read+;"
+/* https://bugs.kde.org/show_bug.cgi?id=525478 */
+#if !defined(VGA_arm64)
                         /* We'll force --vgdb-shadow-registers=yes */
                         "qXfer:features:read+;"
+#endif
                         "qXfer:exec-file:read+;"
                         "qXfer:siginfo:read+;"
                         /* Extra vgdb support before valgrind starts up. */

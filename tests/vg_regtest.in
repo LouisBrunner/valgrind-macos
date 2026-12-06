@@ -132,6 +132,7 @@
 
 use warnings;
 use strict;
+use Fcntl;
 
 
 #----------------------------------------------------------------------------
@@ -835,6 +836,14 @@ sub warn_about_EXTRA_REGTEST_OPTS()
 $ENV{"VALGRIND_OPTS"} = "";
 # nuke DEBUGINFOD_URLS
 $ENV{"DEBUGINFOD_URLS"} = "";
+# don't let the tests inherit open fds, but without closing them
+# (some envs, e.g. the GHA CI runner, break if they are closed)
+my @inherited_fds;
+for my $fd (3 .. 4095) {
+    open(my $fh, "<&=", $fd) or next;
+    fcntl($fh, F_SETFD, FD_CLOEXEC);
+    push @inherited_fds, $fh;
+}
 
 if ($ENV{"EXTRA_REGTEST_OPTS"}) {
     print "\n";

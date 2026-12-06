@@ -101,19 +101,11 @@ jobs:
         run: XMLLINT=does_not_exist make regtest | tee ${{ env.TEST_FOLDER }}/raw-results.txt
       - name: skip regression tests
         if: ${{ !matrix.run-tests }}
-        run: touch ${{ env.TEST_FOLDER }}/raw-results.txt ${{ env.TEST_FOLDER }}/filtered-results.txt
+        run: touch ${{ env.TEST_FOLDER }}/raw-results.txt
 
       - name: process results
         if: always()
-        run: |
-          awk '/^== [0-9]+ tests, .* ==$/{flag=1;next}/^$/{flag=0}flag' < ${{ env.TEST_FOLDER }}/raw-results.txt | tee ${{ env.TEST_FOLDER }}/results.txt | while read line; do
-            TEST_NAME=$(echo "$line" | cut -f 1 -d' ')
-            if grep -qxF -- "$TEST_NAME" .github/flaky-tests.txt && [ "${{ matrix.os != 'ubuntu-24.04' }}" == "true" ]; then
-              echo "skipping flaky test $TEST_NAME"
-            else
-              echo "$line" >> ${{ env.TEST_FOLDER }}/filtered-results.txt
-            fi
-          done
+        run: awk '/^== [0-9]+ tests, .* ==$/{flag=1;next}/^$/{flag=0}flag' < ${{ env.TEST_FOLDER }}/raw-results.txt > ${{ env.TEST_FOLDER }}/results.txt
         shell: bash
       - name: copy failing test outputs
         if: always()
@@ -123,7 +115,7 @@ jobs:
         uses: LouisBrunner/diff-action@v3.0.0
         with:
           old: .github/${{ matrix.label || matrix.os }}-expected.txt
-          new: ${{ env.TEST_FOLDER }}/filtered-results.txt
+          new: ${{ env.TEST_FOLDER }}/results.txt
           mode: deletion
           tolerance: same
           output: ${{ env.TEST_FOLDER }}/results.diff

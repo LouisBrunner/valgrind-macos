@@ -158,7 +158,7 @@ if ($archstr eq "arm64") {
       # dyld always loads libsharedcache.dylib but adding our own libobjc.A blocks that
       $cmd = "$cmd -lobjc.A";
       # DYLD_LIBRARY_PATH invalidates the cached loaders, otherwise dyld loads the system libraries from cache instead of the dummies
-      $cmd = "$cmd -dyld_env DYLD_LIBRARY_PATH=\@executable_path/../coregrind";
+      $cmd = "$cmd -dyld_env DYLD_LIBRARY_PATH=\@executable_path/:\@executable_path/../coregrind";
     }
 } else {
     $cmd = "$cmd -static";

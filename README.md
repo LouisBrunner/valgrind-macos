@@ -111,8 +111,6 @@ See [here](https://builder.sourceware.org/buildbot/#/builders?tags=%2Bvalgrind) 
 
 See the `macos-VERSION-expected.txt` in [`.github/`](.github/) for more details about which tests pass on which version.
 
-Some tests are a bit flaky and might fail randomly, see [`.github/flaky-tests.txt`](.github/flaky-tests.txt) for more details.
-
 ## Contributing
 
 ### Suppressions

@@ -900,10 +900,10 @@ static const HChar *kdebug_debugid(ULong did)
     found_class = "UNKNOWN";
   }
 
-  if (did & DBG_FUNC_START) {
+  if (did & VKI_DBG_FUNC_START) {
     dir = '>';
   }
-  if (did & DBG_FUNC_END) {
+  if (did & VKI_DBG_FUNC_END) {
     dir = '<';
   }
 

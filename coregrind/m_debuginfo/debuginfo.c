@@ -3530,6 +3530,15 @@ Addr ML_(get_CFA) ( Addr ip, Addr sp, Addr fp,
      return compute_cfa(&uregs,
                         min_accessible,  max_accessible, ce->di, ce->cfsi_m);
    }
+#elif defined(VGA_arm64)
+   { D3UnwindRegs uregs;
+     uregs.pc  = ip;
+     uregs.sp  = sp;
+     uregs.x29 = fp;
+     uregs.x30 = 0; /* link reg unknown, but might be used in compute_cfa.  */
+     return compute_cfa(&uregs,
+                        min_accessible,  max_accessible, ce->di, ce->cfsi_m);
+   }
 
 #  else
    return 0; /* indicates failure */

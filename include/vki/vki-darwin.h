@@ -1470,8 +1470,11 @@ struct vki_kpersona_info {
 #endif
 
 
-#if DARWIN_VERS >= DARWIN_10_11
 #include <sys/kdebug.h>
+
+#define VKI_DBG_FUNC_START          DBG_FUNC_START
+#define VKI_DBG_FUNC_END            DBG_FUNC_END
+#if DARWIN_VERS >= DARWIN_10_11
 #define VKI_KDBG_EVENTID_MASK       KDBG_EVENTID_MASK
 #define VKI_KDBG_EXTRACT_CLASS(did) KDBG_EXTRACT_CLASS(did)
 #else

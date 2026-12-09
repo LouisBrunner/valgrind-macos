@@ -47,3 +47,5 @@ objc_msgSend_stret
 _objc_init
 objc::SafeRanges::add(unsigned long, unsigned long)
 realizeClassWithoutSwift(objc_class*, objc_class*)
+# macOS 12
+_xpc_alloc

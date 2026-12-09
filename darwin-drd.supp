@@ -316,6 +316,13 @@
 }
 
 {
+   macOS1014:xpc_dictionary_set_data
+   drd:ConflictingAccess
+   ...
+   fun:xpc_dictionary_set_data
+}
+
+{
    macOS1014:objc_msgSendSuper2
    drd:ConflictingAccess
    fun:objc_msgSendSuper2
@@ -419,6 +426,13 @@
    drd:ConflictingAccess
    ...
    fun:_ZN4dyld4loadEPKcRKNS_11LoadContextERj
+}
+
+{
+   macOS1014:layout_string_create
+   drd:ConflictingAccess
+   ...
+   fun:layout_string_create
 }
 
 {

@@ -27,8 +27,10 @@ version 13 Sonoma (amd64 only).
 
 * ==================== FIXED BUGS =====================
 
+380202  Assertion failure for cache line size on aarch64 (cls == 32)
 398569  invalid reads reported in libarmmem memcmp when using strings
 508932  mips: Fix IROps implementation
+513353  DHAT: add an ignore-fn option (like massif)
 523067  Valgrind dsymutil Command Injection via Crafted Library Path
 523068  Valgrind PDB File Search Command Injection via Crafted PE Path
 527435  Add "target valgrind" wrapper
@@ -42,6 +44,7 @@ version 13 Sonoma (amd64 only).
 528176  drd/tests/pth_detached3 crashes with glibc 2.43
 528276  In Solaris 11.4, socketpair passed two descriptors as argument
         and not as an array of ints
+528432  Path Traversal in valgrind-di-server
 528534  Solaris: allow missing RW PR_LOADs in ML_(read_elf_object)
 528630  FreeBSD: split debug files can have ELF program headers number set to 0
 528632  Solaris: match file_buffer_malloc suppression for 64-bit libc

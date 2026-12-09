@@ -504,6 +504,69 @@ Bool VG_(should_we_trace_this_child) ( const HChar* child_exe_name,
    return True;
 }
 
+/*
+ * Not strictly a comand line option, but it is used to avoid
+ * needing multiple alloc/ignore function command line options
+ */
+void VG_(load_tool_function_list)(const HChar* filename, XArray* functions,
+                                  const HChar* error)
+{
+   struct vg_stat stat_buf;
+   SysRes fd = VG_(open)(filename, VKI_O_RDONLY, 0);
+   HChar* f_clo = NULL;
+   if ( !sr_isError(fd) ) {
+      Int res = VG_(fstat)( sr_Res(fd), &stat_buf );
+      if (res == 0
+          && VKI_S_ISREG(stat_buf.mode)) {
+         if ( stat_buf.size > 0 ) {
+            f_clo = VG_(malloc)("options.ltlf.1", stat_buf.size+1);
+            SizeT len = 0;
+            while (len < stat_buf.size) {
+               Int n = VG_(read)(sr_Res(fd), f_clo + len, stat_buf.size - len);
+               if (n <= 0)
+                  break;
+               len += n;
+            }
+            f_clo[len] = '\0';
+            HChar* cp = f_clo;
+            while (*cp) {
+               // skip white space
+               while (VG_(isspace)(*cp))
+                  ++cp;
+               if (!*cp)
+                  break;
+               // comment - '#' as first non-space character
+               if (*cp == '#') {
+                  while (*++cp && *cp != '\n')
+                     ;
+                  continue;
+               }
+               // non-comment non-blank line
+               HChar* cp_end = cp;
+               while (*++cp_end && *cp_end != '\n')
+                  ;
+               Bool at_end = (*cp_end == '\0');
+               *cp_end = '\0';
+               HChar *f = VG_(strdup)("options.ltfl.2", cp);
+               VG_(addToXA)(functions, &f);
+
+               if (at_end)
+                  break;
+
+               cp = cp_end + 1;
+            }
+            VG_(free)(f_clo);
+         }
+      } else {
+         VG_(umsg)("error: %s '%s' was not read as it is either not a regular file,\n"
+            "    or is world writeable, or is not owned by the current user.\n",
+            error, filename);
+      }
+      VG_(close)(sr_Res(fd));
+   } else {
+      VG_(umsg)("error: can't open %s '%s'\n", error, filename);
+   }
+}
 
 /*--------------------------------------------------------------------*/
 /*--- end                                                          ---*/

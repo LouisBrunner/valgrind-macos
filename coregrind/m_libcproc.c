@@ -1544,8 +1544,10 @@ void VG_(flush_dcache) ( void *ptr, SizeT nbytes )
    __asm__ __volatile__ ("mrs %0, ctr_el0" : "=r"(ctr_el0));
    cls = 4 * (1ULL << (0xF & (ctr_el0 >> 16)));
 
-   /* Stay sane .. */
-   vg_assert(cls == 64 || cls == 128);
+   /* Stay sane ..  qemu-user default CPU reports CTR_EL0.DMinLine = 3
+      (cls = 32), which no real arm64 HW does, but the flush loop below
+      works fine at any power of 2 size. See also bug #380202.  */
+   vg_assert(cls == 32 || cls == 64 || cls == 128);
 
    startaddr &= ~(cls - 1);
    for (addr = startaddr; addr < endaddr; addr += cls) {

@@ -29,4 +29,21 @@ freeBuckets(NXHashTable*, int)
 NXHashGet
 call_load_methods
 objc_msgLookup
-
+# macOS 10.15
+int sliceRequiresGC<Arch32>(Arch32::mh_t, FileSlice)
+class_setWeakIvarLayout
+protocols()
+_NXMapMember(_NXMapTable*, void const*, void**)
+NXMapInsert
+_mapStrIsEqual(_NXMapTable*, void const*, void const*)
+copySwiftV1MangledName(char const*, bool)
+_getObjc2ProtocolList(header_info const*, unsigned long*)
+getProtocol(char const*)
+NXMapRemove
+objc::DenseMap<objc_class*, objc_class*, objc::DenseMapValueInfo<objc_class*>, objc::DenseMapInfo<objc_class*>, objc::detail::DenseMapPair<objc_class*, objc_class*> >::grow(unsigned int)
+object_setClass
+objc_msgSend_stret
+# macOS 11
+_objc_init
+objc::SafeRanges::add(unsigned long, unsigned long)
+realizeClassWithoutSwift(objc_class*, objc_class*)

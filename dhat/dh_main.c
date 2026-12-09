@@ -872,7 +872,10 @@ static SizeT dh_malloc_usable_size ( ThreadId tid, void* p )
    }
 
    Block* bk = find_Block_containing( (Addr)p );
-   return bk ? bk->req_szB : 0;
+   if (bk) {
+      return bk->req_szB;
+   }
+   return VG_(cli_malloc_usable_size)(p);
 }
 
 //------------------------------------------------------------//

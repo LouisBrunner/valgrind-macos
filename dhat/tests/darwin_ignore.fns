@@ -49,3 +49,7 @@ objc::SafeRanges::add(unsigned long, unsigned long)
 realizeClassWithoutSwift(objc_class*, objc_class*)
 # macOS 12
 _xpc_alloc
+# macOS 13
+_vasprintf
+_fetchInitializingClassList(bool)
+cache_t::allocateBuckets(unsigned int)

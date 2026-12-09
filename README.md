@@ -68,34 +68,13 @@ brew upgrade --fetch-HEAD LouisBrunner/valgrind/valgrind
 
 ### Linux (Ubuntu 24.04)
 
-These errors seem to come from the CI environment itself (as they show with or without my changes).
+Currently works without error:
 
 ```
-== 857 tests, 20 stderr failures, 1 stdout failure, 0 stderrB failures, 0 stdoutB failures, 0 post failures ==
-none/tests/fdleak_cmsg                   (stderr)
-none/tests/fdleak_cmsg_supp              (stderr)
-none/tests/fdleak_cmsg_xml               (stderr)
-none/tests/fdleak_creat                  (stderr)
-none/tests/fdleak_creat_sup              (stderr)
-none/tests/fdleak_creat_xml              (stderr)
-none/tests/fdleak_dup                    (stderr)
-none/tests/fdleak_dup2                   (stderr)
-none/tests/fdleak_dup2_xml               (stderr)
-none/tests/fdleak_dup_xml                (stderr)
-none/tests/fdleak_fcntl                  (stderr)
-none/tests/fdleak_fcntl_xml              (stderr)
-none/tests/fdleak_ipv4                   (stderr)
-none/tests/fdleak_open                   (stderr)
-none/tests/fdleak_pipe                   (stderr)
-none/tests/fdleak_socketpair             (stderr)
-none/tests/linux/getdents_filter         (stdout)
-none/tests/rlimit64_nofile               (stderr)
-none/tests/rlimit_nofile                 (stderr)
-none/tests/track_high                    (stderr)
-none/tests/track_yes                     (stderr)
+== 875 tests, 0 stderr failures, 0 stdout failures, 0 stderrB failures, 0 stdoutB failures, 0 post failures ==
 ```
 
-should be (according to the official Fedora x86_64 builds)
+According to the official Fedora x86_64 builds:
 
 ```
 == 835 tests, 4 stderr failures, 0 stdout failures, 0 stderrB failures, 0 stdoutB failures, 0 post failures ==

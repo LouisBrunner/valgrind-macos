@@ -132,6 +132,7 @@
 
 use warnings;
 use strict;
+use Fcntl;
 
 
 #----------------------------------------------------------------------------
@@ -733,7 +734,10 @@ sub test_one_dir($$)
     # Nb: Don't prepend a '/' to the base directory
     my $full_dir = $prev_dirs . ($prev_dirs eq "" ? "" : "/") . $dir;
     print TSLOG scalar localtime, " entering $full_dir\n";
-    my $dashes = "-" x (50 - length $full_dir);
+    my $dashes = "";
+    if (length $full_dir <= 50) {
+      $dashes = "-" x (50 - length $full_dir);
+    }
 
     my @fs = glob "*";
     my $found_tests = (0 != (grep { $_ =~ /\.vgtest$/ } @fs));
@@ -832,6 +836,14 @@ sub warn_about_EXTRA_REGTEST_OPTS()
 $ENV{"VALGRIND_OPTS"} = "";
 # nuke DEBUGINFOD_URLS
 $ENV{"DEBUGINFOD_URLS"} = "";
+# don't let the tests inherit open fds, but without closing them
+# (some envs, e.g. the GHA CI runner, break if they are closed)
+my @inherited_fds;
+for my $fd (3 .. 4095) {
+    open(my $fh, "<&=", $fd) or next;
+    fcntl($fh, F_SETFD, FD_CLOEXEC);
+    push @inherited_fds, $fh;
+}
 
 if ($ENV{"EXTRA_REGTEST_OPTS"}) {
     print "\n";

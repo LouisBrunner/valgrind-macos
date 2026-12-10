@@ -804,6 +804,48 @@ of the vector.</para>
     </listitem>
   </varlistentry>
 
+  <varlistentry id="dh.opt.ignore-fn" xreflabel="--ignore-fn">
+    <term>
+      <option><![CDATA[--ignore-fn=<name> ]]></option>
+    </term>
+    <listitem>
+      <para>This option performs the same kind of filtering as the Massif
+      option with the same name.  Any direct heap allocation (i.e. a call to
+      <function>malloc</function>, <function>new</function>, etc.), that
+      occurs in a function specified by this option will be ignored.
+      This is mostly useful for testing purposes.  This option can
+      be specified multiple times on the command line, to name multiple
+      functions.
+      </para>
+
+      <para>Any <function>realloc</function> of an ignored block will
+      also be ignored, even if the <function>realloc</function> call does
+      not occur in an ignored function.
+      </para>
+
+      <para>The rules for writing C++ function names are the same as for
+      <option>--alloc-fn</option> in <xref linkend="opt.alloc-fn"/>.
+      Wildcards are not supported.</para>
+    </listitem>
+  </varlistentry>
+
+  <varlistentry id="dh.opt.ignore-fns-file" xreflabel="--ignore-fns-file">
+    <term>
+      <option><![CDATA[--ignore-fns-file=<filename> ]]></option>
+    </term>
+    <listitem>
+      <para>This option is a generalisation of <option>--ignore-fn</option>
+      that allows multiple ignored functions to be specified in a single file.
+      Functions are specified one per line. Blank lines and lines starting with
+      <literal>#</literal> are ignored. This option can
+      be specified multiple times on the command line, to name multiple
+      files.
+      </para>
+
+    </listitem>
+  </varlistentry>
+
+
 </variablelist>
 
 <para>Note that stacks by default have 12 frames. This may be more than

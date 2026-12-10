@@ -1,0 +1,55 @@
+# deliberate blank line
+
+# macOS 10.13
+_xpc_malloc
+_xpc_dictionary_insert
+map_images_nolock
+allocBuckets(void*, unsigned int)
+realizeClass(objc_class*)
+_NXHashRehashToCapacity
+NXCreateHashTableFromZone
+NXCreateMapTableFromZone
+NXHashInsert
+add_class_to_loadable_list
+class_createInstance
+xpc_string_create
+strdup
+_xpc_calloc
+xpc_array_create
+# macOS 10.14
+_NXMapRehash(_NXMapTable*)
+arc4_init
+realizeClassWithoutSwift(objc_class*)
+objc_class::setHasCustomRR(bool)
+_objc_flush_caches
+remapClass(objc_class*)
+isEqualPrototype(void const*, void const*, void const*)
+TimeLogger::log(char const*)
+freeBuckets(NXHashTable*, int)
+NXHashGet
+call_load_methods
+objc_msgLookup
+# macOS 10.15
+int sliceRequiresGC<Arch32>(Arch32::mh_t, FileSlice)
+class_setWeakIvarLayout
+protocols()
+_NXMapMember(_NXMapTable*, void const*, void**)
+NXMapInsert
+_mapStrIsEqual(_NXMapTable*, void const*, void const*)
+copySwiftV1MangledName(char const*, bool)
+_getObjc2ProtocolList(header_info const*, unsigned long*)
+getProtocol(char const*)
+NXMapRemove
+objc::DenseMap<objc_class*, objc_class*, objc::DenseMapValueInfo<objc_class*>, objc::DenseMapInfo<objc_class*>, objc::detail::DenseMapPair<objc_class*, objc_class*> >::grow(unsigned int)
+object_setClass
+objc_msgSend_stret
+# macOS 11
+_objc_init
+objc::SafeRanges::add(unsigned long, unsigned long)
+realizeClassWithoutSwift(objc_class*, objc_class*)
+# macOS 12
+_xpc_alloc
+# macOS 13
+_vasprintf
+_fetchInitializingClassList(bool)
+cache_t::allocateBuckets(unsigned int)

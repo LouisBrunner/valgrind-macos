@@ -759,6 +759,14 @@ static Bool handle_transaction ( int conn_no )
       }
       if (ok) {
          assert(clo_serverpath);
+         if (strchr((char*)filename, '/') != NULL) {
+            res = mk_Frame_asciiz("FAIL", "OPEN: path traversal not allowed");
+            printf("(%d) SessionID %llu: open failed for \"%s\"\n",
+                   conn_count, conn_state[conn_no].session_id, filename );
+            ok = False;
+         }
+      }
+      if (ok) {
          fd = open((char*)filename, O_RDONLY);
          if (fd == -1) {
             res = mk_Frame_asciiz("FAIL", "OPEN: cannot open file");
@@ -774,6 +782,11 @@ static Bool handle_transaction ( int conn_no )
          int r = fstat(fd, &stat_buf);
          if (r != 0) {
             res = mk_Frame_asciiz("FAIL", "OPEN: cannot stat file");
+            close(fd);
+            ok = False;
+         }
+         if (ok && !S_ISREG(stat_buf.st_mode)) {
+            res = mk_Frame_asciiz("FAIL", "OPEN: not a regular file");
             close(fd);
             ok = False;
          }

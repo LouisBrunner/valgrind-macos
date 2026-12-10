@@ -312,6 +312,8 @@ configure~
 /dhat/tests/big
 /dhat/tests/copy
 /dhat/tests/empty
+/dhat/tests/ignore_fn
+/dhat/tests/ignore_realloc
 /dhat/tests/sig
 /dhat/tests/single
 /dhat/tests/user_histo1

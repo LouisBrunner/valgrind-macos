@@ -230,6 +230,10 @@
 #define __NR_syscall_thread_switch            VG_DARWIN_SYSCALL_CONSTRUCT_MACH(61)
 #define __NR_clock_sleep_trap                 VG_DARWIN_SYSCALL_CONSTRUCT_MACH(62)
 
+#if DARWIN_VERS >= DARWIN_26_00
+#define __NR_mach_vm_reclaim_update_kernel_accounting_trap VG_DARWIN_SYSCALL_CONSTRUCT_MACH(63)
+#endif
+
 #if DARWIN_VERS >= DARWIN_10_12
 #define __NR_host_create_mach_voucher_trap    VG_DARWIN_SYSCALL_CONSTRUCT_MACH(70)
 #endif

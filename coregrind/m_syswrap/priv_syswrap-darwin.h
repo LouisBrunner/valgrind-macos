@@ -810,6 +810,7 @@ DECL_TEMPLATE(darwin, mk_timer_arm);
 DECL_TEMPLATE(darwin, mk_timer_cancel);
 #if DARWIN_VERS >= DARWIN_26_00
 DECL_TEMPLATE(darwin, mk_timer_arm_leeway);
+DECL_TEMPLATE(darwin, mach_vm_reclaim_update_kernel_accounting_trap);
 #endif
 DECL_TEMPLATE(darwin, iokit_user_client_trap);
 DECL_TEMPLATE(darwin, swtch);

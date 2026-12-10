@@ -11985,6 +11985,40 @@ PRE(mk_timer_arm_leeway) // FIXME: technically introduced in 10.12.4 (Darwin 16.
    );
 }
 
+PRE(mach_vm_reclaim_update_kernel_accounting_trap)
+{
+#if DARWIN_VERS >= DARWIN_27_00
+   PRINT("mach_vm_reclaim_update_kernel_accounting_trap(target:%s, bytes_reclaimed:%#lx, next_deadline:%#lx)",
+         name_for_port(ARG1), ARG2, ARG3);
+   PRE_REG_READ3(kern_return_t, "mach_vm_reclaim_update_kernel_accounting_trap",
+                 mach_port_name_t, target, uint64_t *, bytes_reclaimed,
+                 uint64_t *, next_deadline);
+   if (ARG3 != 0) {
+     PRE_MEM_WRITE("mach_vm_reclaim_update_kernel_accounting_trap(next_deadline)",
+                   ARG3, sizeof(vki_uint64_t));
+   }
+#else
+   PRINT("mach_vm_reclaim_update_kernel_accounting_trap(target:%s, bytes_reclaimed:%#lx)",
+         name_for_port(ARG1), ARG2);
+   PRE_REG_READ2(kern_return_t, "mach_vm_reclaim_update_kernel_accounting_trap",
+                 mach_port_name_t, target, uint64_t *, bytes_reclaimed);
+#endif
+   if (ARG2 != 0) {
+     PRE_MEM_WRITE("mach_vm_reclaim_update_kernel_accounting_trap(bytes_reclaimed)",
+                   ARG2, sizeof(vki_uint64_t));
+   }
+}
+
+POST(mach_vm_reclaim_update_kernel_accounting_trap)
+{
+   if (RES == 0 && ARG2 != 0 && ARG3 != 0) {
+      POST_MEM_WRITE(ARG2, sizeof(vki_uint64_t));
+#if DARWIN_VERS >= DARWIN_27_00
+      POST_MEM_WRITE(ARG3, sizeof(vki_uint64_t));
+#endif
+   }
+}
+
 #endif /* DARWIN_VERS >= DARWIN_26_00 */
 
 
@@ -12775,7 +12809,11 @@ const SyscallTableEntry ML_(mach_trap_table)[] = {
    MACX_(__NR_swtch, swtch),   // -60
    MACX_(__NR_syscall_thread_switch, syscall_thread_switch), 
 // _____(__NR_clock_sleep_trap), 
-   _____(VG_DARWIN_SYSCALL_CONSTRUCT_MACH(63)), 
+#if DARWIN_VERS >= DARWIN_26_00
+   MACXY(__NR_mach_vm_reclaim_update_kernel_accounting_trap, mach_vm_reclaim_update_kernel_accounting_trap),
+#else
+   _____(VG_DARWIN_SYSCALL_CONSTRUCT_MACH(63)),
+#endif
    _____(VG_DARWIN_SYSCALL_CONSTRUCT_MACH(64)), 
    _____(VG_DARWIN_SYSCALL_CONSTRUCT_MACH(65)), 
    _____(VG_DARWIN_SYSCALL_CONSTRUCT_MACH(66)), 

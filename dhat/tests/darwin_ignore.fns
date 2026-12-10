@@ -1,5 +1,9 @@
 # deliberate blank line
 
+__part_load_locale
+__time_load_locale
+dwarf2_unwind_dyld_add_image_hook
+get_or_create_key_element
 # macOS 10.13
 _xpc_malloc
 _xpc_dictionary_insert
@@ -43,6 +47,8 @@ NXMapRemove
 objc::DenseMap<objc_class*, objc_class*, objc::DenseMapValueInfo<objc_class*>, objc::DenseMapInfo<objc_class*>, objc::detail::DenseMapPair<objc_class*, objc_class*> >::grow(unsigned int)
 object_setClass
 objc_msgSend_stret
+schedule_class_load(objc_class*)
+objc::DenseMap<char const*, objc::detail::DenseSetEmpty, objc::DenseMapValueInfo<objc::detail::DenseSetEmpty>, objc::DenseMapInfo<char const*>, objc::detail::DenseSetPair<char const*> >::grow(unsigned int)
 # macOS 11
 _objc_init
 objc::SafeRanges::add(unsigned long, unsigned long)
@@ -53,3 +59,25 @@ _xpc_alloc
 _vasprintf
 _fetchInitializingClassList(bool)
 cache_t::allocateBuckets(unsigned int)
+_xpc_strdup
+# macOS 15
+allocBuckets(unsigned int)
+_xpc_alloc_typed
+_xpc_array_create
+NXCreateMapTable
+NXCreateHashTable
+id2data(objc_object*, SyncKind, usage)
+class_rw_t::extAlloc(class_ro_t const*, bool)
+cache_t::insert(objc_selector*, void (*)(), objc_object*)
+xpc_bundle_create_from_origin
+_xpc_realpath
+_xpc_realpath_fd
+_xpc_bundle_resolve_executable_variant
+_xpc_bundle_copy_container
+_malloc_zone_malloc_with_options_np_outlined
+objc::DenseMap<objc_class*, objc::category_list, objc::DenseMapValueInfo<objc::category_list>, objc::DenseMapInfo<objc_class*>, objc::detail::DenseMapPair<objc_class*, objc::category_list> >::init(unsigned int)
+objc::DenseMap<DisguisedPtr<objc_class>, objc::category_list, objc::DenseMapValueInfo<objc::category_list>, objc::DenseMapInfo<DisguisedPtr<objc_class> >, objc::detail::DenseMapPair<DisguisedPtr<objc_class>, objc::category_list> >::init(unsigned int)
+# macOS 26
+xpc_bundle_create_from_origin_with_string_cache
+basename
+malloc_type_zone_malloc_with_options

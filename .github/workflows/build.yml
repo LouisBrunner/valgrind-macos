@@ -106,6 +106,7 @@ jobs:
       - name: process results
         if: always()
         run: |
+          touch ${{ env.TEST_FOLDER }}/filtered-results.txt
           awk '/^== [0-9]+ tests, .* ==$/{flag=1;next}/^$/{flag=0}flag' < ${{ env.TEST_FOLDER }}/raw-results.txt | tee ${{ env.TEST_FOLDER }}/results.txt | while read line; do
             TEST_NAME=$(echo "$line" | cut -f 1 -d' ')
             if grep -qxF -- "$TEST_NAME" .github/flaky-tests.txt && [ "${{ matrix.os != 'ubuntu-24.04' }}" == "true" ]; then

@@ -471,7 +471,7 @@ static inline void my_exit ( int x )
 
 #elif defined(VGO_freebsd)
 
- STRNLEN(VG_Z_LIBC_SONAME, srtnlen)
+ STRNLEN(VG_Z_LIBC_SONAME, strnlen)
 
 #elif defined(VGO_darwin)
 # if DARWIN_VERS == DARWIN_10_9

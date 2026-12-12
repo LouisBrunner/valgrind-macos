@@ -56,6 +56,7 @@ version 13 Sonoma (amd64 only).
         with GCC 15 at -O3
 530171  Failures with --sanity-level=3 on macOS 13
 530197  macOS 13 failure to read debuginfo
+530244  FreeBSD redir: typo in strnlen replacement
 
 
 The following bugs have been fixed or resolved.  Note that "n-i-bz"

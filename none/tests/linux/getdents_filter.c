@@ -21,6 +21,15 @@ struct linux_dirent64 {
     char           d_name[];
 };
 
+#ifdef SYS_getdents
+struct linux_dirent {
+    unsigned long  d_ino;
+    unsigned long  d_off;
+    unsigned short d_reclen;
+    char           d_name[];
+};
+#endif
+
 /* Small buffer size to test retry logic when all entries get filtered */
 #define SMALL_BUF_SIZE 64
 
@@ -69,6 +78,9 @@ static void test_retry_logic_with_small_buffer(void)
     char buf[SMALL_BUF_SIZE];
     long nread;
     struct linux_dirent64 *d;
+#ifdef SYS_getdents
+    int use_getdents = 0;
+#endif
 
     printf("retry_test_start\n");
 
@@ -84,9 +96,21 @@ static void test_retry_logic_with_small_buffer(void)
      * may return only Valgrind FDs, which will trigger the retry mechanism.
      */
     for (;;) {
-        /* Note, using getdents64 since some linux arches don't implement
-           the 32bit getdents. */
+        /* Using getdents64 by default. */
+#ifdef SYS_getdents
+        if (use_getdents) {
+            nread = syscall(SYS_getdents, fd, buf, SMALL_BUF_SIZE);
+        } else {
+            nread = syscall(SYS_getdents64, fd, buf, SMALL_BUF_SIZE);
+            /* MIPS n64 kernels before 3.10 only have getdents. */
+            if (nread == -1 && errno == ENOSYS) {
+                use_getdents = 1;
+                continue;
+            }
+        }
+#else
         nread = syscall(SYS_getdents64, fd, buf, SMALL_BUF_SIZE);
+#endif
 
         if (nread == -1) {
             printf("retry_test_error\n");
@@ -100,15 +124,28 @@ static void test_retry_logic_with_small_buffer(void)
 
         /* Print client FD entries found in this buffer (excluding . and ..) */
         for (size_t bpos = 0; bpos < nread;) {
-            d = (struct linux_dirent64 *)(buf + bpos);
-            if (strcmp(d->d_name, ".") != 0 && strcmp(d->d_name, "..") != 0) {
+            const char *name;
+            unsigned short reclen;
+#ifdef SYS_getdents
+            if (use_getdents) {
+                struct linux_dirent *ld = (struct linux_dirent *)(buf + bpos);
+                name = ld->d_name;
+                reclen = ld->d_reclen;
+            } else
+#endif
+            {
+                d = (struct linux_dirent64 *)(buf + bpos);
+                name = d->d_name;
+                reclen = d->d_reclen;
+            }
+            if (strcmp(name, ".") != 0 && strcmp(name, "..") != 0) {
                 char *endptr;
-                long fd_num = strtol(d->d_name, &endptr, 10);
+                long fd_num = strtol(name, &endptr, 10);
                 if (*endptr == '\0' && fd_num >= 0) {
                     printf("retry:%ld\n", fd_num);
                 }
             }
-            bpos += d->d_reclen;
+            bpos += reclen;
         }
     }
 

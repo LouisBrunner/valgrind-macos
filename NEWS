@@ -54,6 +54,7 @@ version 13 Sonoma (amd64 only).
 529369  Darwin: fix posix_spawn syscall wrapper
 529975  String function replacements report false positives when built
         with GCC 15 at -O3
+529978  getdents_filter fails on MIPS n64 kernels older than 3.10
 530171  Failures with --sanity-level=3 on macOS 13
 530197  macOS 13 failure to read debuginfo
 530244  FreeBSD redir: typo in strnlen replacement

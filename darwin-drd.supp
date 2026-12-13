@@ -436,6 +436,13 @@
 }
 
 {
+   macOS1014:lookUpImpOrForward
+   drd:ConflictingAccess
+   ...
+   fun:lookUpImpOrForward
+}
+
+{
    macOS1015:_CFInitialize
    drd:ConflictingAccess
    ...

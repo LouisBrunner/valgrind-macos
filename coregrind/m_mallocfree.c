@@ -370,7 +370,7 @@ SizeT min_useful_bszB ( Arena* a )
 static __inline__
 Bool frag_is_acceptable ( Arena* a, SizeT frag_bszB )
 {
-#if defined(VGO_darwin)
+#if defined(VGO_darwin) && (DARWIN_VERS > DARWIN_10_13)
    return frag_bszB == 0 || frag_bszB >= min_useful_bszB(a);
 #else
    return True;

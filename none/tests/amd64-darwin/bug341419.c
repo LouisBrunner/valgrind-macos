@@ -72,6 +72,7 @@ void this_function_halts(unsigned long long a0, unsigned long long a1,
     __asm__ volatile("movq $0xfeed07070707cafe,%r14");
 #endif
     __asm__ volatile("movq $0xfeed08080808cafe,%r15");
+    __asm__ volatile("movq $0xbabe04040404cede,%rcx");
     __asm__ volatile("hlt");
     ran_after_fault++;
 }
@@ -97,6 +98,7 @@ void this_function_int3s(unsigned long long a0, unsigned long long a1,
     __asm__ volatile("movq $0xfeed07070707cafe,%r14");
 #endif
     __asm__ volatile("movq $0xfeed08080808cafe,%r15");
+    __asm__ volatile("movq $0xbabe04040404cede,%rcx");
     __asm__ volatile("int $3");
     ran_after_fault++;
 }

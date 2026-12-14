@@ -182,7 +182,7 @@ Addr allocstack ( ThreadId tid )
 
 void find_stack_segment(ThreadId tid, Addr sp)
 {
-   ML_(guess_and_register_stack) (sp, VG_(get_ThreadState)(tid));
+   ML_(guess_and_register_stack) (sp - 1, VG_(get_ThreadState)(tid));
 }
 
 

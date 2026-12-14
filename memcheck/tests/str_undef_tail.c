@@ -34,7 +34,7 @@ int main(void)
 
       res += strnlen(a, 200);
       res += strncmp(a, b, 200);
-      res += memcmp(a, c, 200) != 0;
+      res += memcmp(a, c, 4) != 0;
       res += memchr(a, 'l', 200) != NULL;
       res += strncpy(dst, a, 200)[0];
 

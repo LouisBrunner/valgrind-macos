@@ -300,6 +300,13 @@
    fun:child
 }
 
+{
+   OSX1013:_objc_flush_caches
+   drd:ConflictingAccess
+   ...
+   fun:_objc_flush_caches
+}
+
 # DRD suppressions for Darwin 18 / macOS 10.14 Mohave
 
 {

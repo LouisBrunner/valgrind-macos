@@ -1,4 +1,4 @@
 prog: aligned_alloc
-vgopts: --xml=yes --xml-fd=2 --log-file=/dev/null
+vgopts: --xml=yes --xml-fd=2 --log-file=/dev/null --aligned-alloc-size=c11
 stderr_filter: ../filter_xml
 

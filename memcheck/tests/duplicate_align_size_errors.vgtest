@@ -1,5 +1,5 @@
 prog: duplicate_align_size_errors
 prereq: test -e ./duplicate_align_size_errors
-vgopts: --show-mismatched-frees=yes -q
+vgopts: --show-mismatched-frees=yes -q --aligned-alloc-size=c11
 stderr_filter: filter_size_t
 

@@ -1442,6 +1442,7 @@
 /memcheck/tests/freebsd/aiov
 /memcheck/tests/freebsd/aio_read
 /memcheck/tests/freebsd/aligned_alloc
+/memcheck/tests/freebsd/aligned_alloc_c17
 /memcheck/tests/freebsd/bug452274
 /memcheck/tests/freebsd/bug464476
 /memcheck/tests/freebsd/bug470713

@@ -9,6 +9,7 @@ EXTRA_DIST = \
 	aio.stderr.exp aio.vgtest \
 	aligned_alloc.vgtest aligned_alloc.stderr.exp \
 	aligned_alloc.stderr.exp2 \
+	aligned_alloc_c17.vgtest \
 	bug437790.vgtest bug437790.stdout.exp \
 	deep_badparam.stderr.exp deep_badparam.stdout.exp deep_badparam.vgtest \
 	env.vgtest \
@@ -24,6 +25,7 @@ EXTRA_DIST = \
 check_PROGRAMS = \
 	aio \
 	aligned_alloc \
+	aligned_alloc_c17 \
 	bug437790 \
 	deep_badparam \
 	env \

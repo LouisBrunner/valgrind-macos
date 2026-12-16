@@ -7,7 +7,7 @@ noinst_HEADERS = scalar.h
 
 EXTRA_DIST = \
 	aio.stderr.exp aio.vgtest \
-	aligned_alloc.vgtest \
+	aligned_alloc.vgtest aligned_alloc.stderr.exp2 \
 	bug437790.vgtest bug437790.stdout.exp \
 	deep_badparam.stderr.exp deep_badparam.stdout.exp deep_badparam.vgtest \
 	env.vgtest \

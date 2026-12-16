@@ -1409,11 +1409,13 @@ is <option>--errors-for-leak-kinds=definite,possible</option>
       macOS). This option only affects error reporting and does not change
       whether the allocator accepts the request.</para>
 
-      <para>C11 required <parameter>size</parameter> to be an integral
-      multiple of <parameter>alignment</parameter>. WG14 paper N2072
-      (<ulink url="https://open-std.org/JTC1/SC22/WG14/www/docs/n2072.htm">N2072</ulink>)
-      relaxed that constraint so that invalid alignments or non-positive sizes
-      fail by returning a null pointer.</para>
+      <para><ulink url="https://open-std.org/JTC1/SC22/WG14/www/docs/n1570.pdf">C11</ulink>
+      required <parameter>size</parameter> to be an integral multiple of
+      <parameter>alignment</parameter>. This requirement was later
+      removed in a Technical Corrigendum (Defect Report 460, see
+      <ulink url="https://open-std.org/JTC1/SC22/WG14/www/docs/n2072.htm">N2072</ulink>),
+      which was incorporated into
+      <ulink url="https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2310.pdf">C17</ulink>.</para>
 
       <para>Use <option>--aligned-alloc-size=c11</option> if you want to
       check strict C11 portability across toolchains and platforms.</para>

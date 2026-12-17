@@ -1612,10 +1612,11 @@ void putSyscallStatusIntoGuestState ( /*IN*/ ThreadId tid,
                    OFFSET_x86_EDX, sizeof(UInt) );
          LibVEX_GuestX86_put_eflag_c( sres._mode==SysRes_UNIX_ERR ? 1 : 0,
                                       gst );
-         // GrP fixme sets defined for entire eflags, not just bit c
-         // DDD: this breaks exp-ptrcheck.
+         // sets defined for entire eflags, not just bit c
          VG_TRACK( post_reg_write, Vg_CoreSysCall, tid, 
                    offsetof(VexGuestX86State, guest_CC_DEP1), sizeof(UInt) );
+         VG_TRACK( post_reg_write, Vg_CoreSysCall, tid, 
+                   offsetof(VexGuestX86State, guest_CC_DEP2), sizeof(UInt) );
          break;
       default: 
          vg_assert(0);
@@ -1645,10 +1646,11 @@ void putSyscallStatusIntoGuestState ( /*IN*/ ThreadId tid,
                    OFFSET_amd64_RDX, sizeof(ULong) );
          LibVEX_GuestAMD64_put_rflag_c( sres._mode==SysRes_UNIX_ERR ? 1 : 0,
                                         gst );
-         // GrP fixme sets defined for entire rflags, not just bit c
-         // DDD: this breaks exp-ptrcheck.
+         // sets defined for entire rflags, not just bit c
          VG_TRACK( post_reg_write, Vg_CoreSysCall, tid, 
                    offsetof(VexGuestAMD64State, guest_CC_DEP1), sizeof(ULong) );
+         VG_TRACK( post_reg_write, Vg_CoreSysCall, tid, 
+                   offsetof(VexGuestAMD64State, guest_CC_DEP2), sizeof(ULong) );
          break;
       default: 
          vg_assert(0);

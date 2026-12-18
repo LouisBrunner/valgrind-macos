@@ -1704,7 +1704,7 @@ void VG_(kill_self)(Int sigNo)
 // request (SI_ASYNCIO).  There's lots of implementation-defined leeway in
 // POSIX, but the user vs. kernal distinction is what we want here.  We also
 // pass in some other details that can help when si_code is unreliable.
-static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code)
+static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code, Addr si_addr)
 {
 #  if defined(VGO_linux) || defined(VGO_solaris)
    // On Linux, SI_USER is zero, negative values are from the user, positive
@@ -1748,6 +1748,9 @@ static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code)
    // If it's a SIGSEGV, use the proper condition, since it's fairly reliable.
    } else if (SIGSEGV == signum) {
       return ( si_code > 0 ? True : False );
+
+   } else if (SIGBUS == signum) {
+      return si_addr != 0;
 
    // If it's anything else, assume it's kernel-generated.  Reason being that
    // kernel-generated sync signals are more common, and it's probable that
@@ -1862,7 +1865,7 @@ static void default_action(const vki_siginfo_t *info, ThreadId tid)
    }
 
    if ( VG_(clo_verbosity) >= 1 
-        || (could_core && is_signal_from_kernel(tid, sigNo, info->si_code))
+        || (could_core && is_signal_from_kernel(tid, sigNo, info->si_code, (Addr)info->VKI_SIGINFO_si_addr))
         || VG_(clo_xml) ) {
       if (VG_(clo_xml)) {
          VG_(printf_xml)("<fatal_signal>\n");
@@ -1882,7 +1885,7 @@ static void default_action(const vki_siginfo_t *info, ThreadId tid)
       }
 
       /* Be helpful - decode some more details about this fault */
-      if (is_signal_from_kernel(tid, sigNo, info->si_code)) {
+      if (is_signal_from_kernel(tid, sigNo, info->si_code, (Addr)info->VKI_SIGINFO_si_addr)) {
 	 const HChar *event = NULL;
 	 Bool haveaddr = True;
 
@@ -2024,7 +2027,7 @@ static void default_action(const vki_siginfo_t *info, ThreadId tid)
          VG_(pp_ExeContext)( ec );
       }
       if (sigNo == VKI_SIGSEGV 
-          && is_signal_from_kernel(tid, sigNo, info->si_code)
+          && is_signal_from_kernel(tid, sigNo, info->si_code, (Addr)info->VKI_SIGINFO_si_addr)
           && info->si_code == VKI_SEGV_MAPERR) {
          VG_(umsg)(" If you believe this happened as a result of a stack\n" );
          VG_(umsg)(" overflow in your program's main thread (unlikely but\n");
@@ -2989,7 +2992,7 @@ void sync_signalhandler ( Int sigNo,
 
    info->si_code = sanitize_si_code(info->si_code);
 
-   from_user = !is_signal_from_kernel(tid, sigNo, info->si_code);
+   from_user = !is_signal_from_kernel(tid, sigNo, info->si_code, (Addr)info->VKI_SIGINFO_si_addr);
 
    if (VG_(clo_trace_signals)) {
       VG_(dmsg)("sync signal handler: "

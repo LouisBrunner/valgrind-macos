@@ -1,6 +1,6 @@
 --------------------------------------------------------------------------------
 Command:            ./inlinfomalloc
-Massif arguments:   --stacks=no --heap-admin=0 --time-unit=B --threshold=0 --detailed-freq=6 --massif-out-file=massif.out
+Massif arguments:   --stacks=no --heap-admin=0 --time-unit=B --threshold=0 --detailed-freq=6 --massif-out-file=massif.out --alloc-fn=_xpc_malloc --alloc-fn=strdup --alloc-fn=_xpc_calloc
 ms_print arguments: --threshold=0 massif.out
 --------------------------------------------------------------------------------
 

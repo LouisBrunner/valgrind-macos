@@ -2072,10 +2072,9 @@ need to use them.</para>
       function calls from DWARF3 debug info.  This slows Valgrind
       startup and makes it use more memory (typically for each inlined
       piece of code, 6 words and space for the function name), but it
-      results in more descriptive stacktraces.  Currently,
-      this functionality is enabled by default only for Linux, FreeBSD,
-      Android and Solaris targets and only for the tools Memcheck, Massif,
-      Helgrind and DRD.  Here is an example of some stacktraces with
+      results in more descriptive stacktraces. This functionality is
+      enabled by default for Memcheck, Massif, Helgrind, DRD and DHAT.
+      Here is an example of some stacktraces with
       <option>--read-inline-info=no</option>:
 </para>
 <programlisting><![CDATA[

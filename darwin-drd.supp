@@ -501,3 +501,38 @@
    fun:_os_semaphore_wait.cold.1
 }
 
+{
+   macOS1300:objc-atfork-child-relock
+   drd:MutexErr
+   fun:pthread_mutex_lock*
+   ...
+   fun:xpc_atfork_child
+   fun:libSystem_atfork_child
+   fun:fork
+}
+
+{
+   macOS1300:fork
+   drd:ConflictingAccess
+   fun:_objc_atfork_prepare
+   fun:libSystem_atfork_prepare
+   fun:fork
+}
+
+{
+   macOS1300:getaddrinfo-1
+   drd:MutexErr
+   fun:pthread_mutex_init_intercept
+   fun:pthread_mutex_init
+   fun:__si_module_static_cache_block_invoke
+}
+
+{
+   macOS1300:getaddrinfo-2
+   drd:MutexErr
+   fun:pthread_mutex_lock_intercept
+   fun:pthread_mutex_lock
+   ...
+   fun:networkd_settings_init
+}
+

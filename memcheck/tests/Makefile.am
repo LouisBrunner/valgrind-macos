@@ -108,6 +108,7 @@ noinst_HEADERS = leak.h
 
 EXTRA_DIST = \
 	accounting.stderr.exp accounting.vgtest \
+	accounting.stderr.exp-darwin \
 	addressable.stderr.exp addressable.stdout.exp addressable.vgtest \
 	atomic_incs.vgtest \
 	atomic_incs.stdout.exp-32bit atomic_incs.stdout.exp-64bit \
@@ -125,6 +126,7 @@ EXTRA_DIST = \
 	badpoll.stderr.exp badpoll.vgtest \
 	badrw.stderr.exp badrw.vgtest badrw.stderr.exp-s390x-mvc \
 	big_blocks_freed_list.stderr.exp big_blocks_freed_list.vgtest \
+	big_blocks_freed_list.stderr.exp-darwin \
 	brk2.stderr.exp brk2.vgtest \
 	buflen_check.stderr.exp buflen_check.vgtest \
 		buflen_check.stderr.exp-kfail \
@@ -261,9 +263,11 @@ EXTRA_DIST = \
 	leak-autofreepool-0.vgtest leak-autofreepool-0.stderr.exp \
 	leak-autofreepool-1.vgtest leak-autofreepool-1.stderr.exp \
 	leak-autofreepool-2.vgtest leak-autofreepool-2.stderr.exp \
+	leak-autofreepool-2.stderr.exp-darwin \
 	leak-autofreepool-4.vgtest leak-autofreepool-4.stderr.exp \
 	leak-autofreepool-5.vgtest leak-autofreepool-5.stderr.exp \
 	leak-autofreepool-6.vgtest leak-autofreepool-6.stderr.exp \
+	leak-autofreepool-6.stderr.exp-darwin \
 	leak-autofreepool-5.stderr.exp-freebsd \
 	leak-tree.vgtest leak-tree.stderr.exp \
 	leak-segv-jmp.vgtest leak-segv-jmp.stderr.exp \

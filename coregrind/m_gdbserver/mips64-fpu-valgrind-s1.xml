@@ -7,7 +7,7 @@
 
 <!DOCTYPE feature SYSTEM "gdb-target.dtd">
 <feature name="org.gnu.gdb.mips.fpu.valgrind.s1">
-  <reg name="f0s1" bitsize="64" type="ieee_double" regnum="38"/>
+  <reg name="f0s1" bitsize="64" type="ieee_double" regnum="111"/>
   <reg name="f1s1" bitsize="64" type="ieee_double"/>
   <reg name="f2s1" bitsize="64" type="ieee_double"/>
   <reg name="f3s1" bitsize="64" type="ieee_double"/>

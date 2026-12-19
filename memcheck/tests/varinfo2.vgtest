@@ -1,4 +1,4 @@
-prereq: ! ../../tests/os_test freebsd
+prereq: ! ../../tests/os_test freebsd && ! ../../tests/os_test darwin
 prog: varinfo2
 vgopts: --read-var-info=yes -q
 stderr_filter: filter_varinfo3

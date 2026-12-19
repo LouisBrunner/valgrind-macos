@@ -27,6 +27,7 @@ version 13 Sonoma (amd64 only).
 
 * ==================== FIXED BUGS =====================
 
+234814  Valgrind handles signals on Linux and Mac OS differently.
 380202  Assertion failure for cache line size on aarch64 (cls == 32)
 398569  invalid reads reported in libarmmem memcmp when using strings
 508932  mips: Fix IROps implementation

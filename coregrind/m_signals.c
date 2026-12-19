@@ -1704,7 +1704,7 @@ void VG_(kill_self)(Int sigNo)
 // request (SI_ASYNCIO).  There's lots of implementation-defined leeway in
 // POSIX, but the user vs. kernal distinction is what we want here.  We also
 // pass in some other details that can help when si_code is unreliable.
-static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code, Addr si_addr)
+static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code, Addr addr)
 {
 #  if defined(VGO_linux) || defined(VGO_solaris)
    // On Linux, SI_USER is zero, negative values are from the user, positive
@@ -1750,7 +1750,7 @@ static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code, Addr si
       return ( si_code > 0 ? True : False );
 
    } else if (SIGBUS == signum) {
-      return si_addr != 0;
+      return addr != 0;
 
    // If it's anything else, assume it's kernel-generated.  Reason being that
    // kernel-generated sync signals are more common, and it's probable that

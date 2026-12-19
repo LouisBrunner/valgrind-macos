@@ -1749,8 +1749,13 @@ static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code, Addr ad
    } else if (SIGSEGV == signum) {
       return ( si_code > 0 ? True : False );
 
+   // SIGBUS from kernel has a non-zero address
    } else if (SIGBUS == signum) {
       return addr != 0;
+
+   // SIGABRT only ever raised in user code
+   } else if (SIGABRT == signum) {
+      return False;
 
    // If it's anything else, assume it's kernel-generated.  Reason being that
    // kernel-generated sync signals are more common, and it's probable that

@@ -1363,8 +1363,13 @@ static int pthread_cond_wait_WRK(pthread_cond_t* cond,
       DO_CREQ_v_W(_VG_USERREQ__HG_PTHREAD_MUTEX_UNLOCK_PRE,
                   pthread_mutex_t*,mutex);
    }
-
+#if defined(VGO_darwin)
+   DO_CREQ_v_WW(_VG_USERREQ__HG_PTHREAD_COND_WAIT_INNER, pthread_mutex_t*,mutex, long,1);
+#endif
    CALL_FN_W_WW(ret, fn, cond,mutex);
+#if defined(VGO_darwin)
+   DO_CREQ_v_WW(_VG_USERREQ__HG_PTHREAD_COND_WAIT_INNER, pthread_mutex_t*,mutex, long,0);
+#endif
 
    /* this conditional look stupid, but compare w/ same logic for
       pthread_cond_timedwait below */
@@ -1462,7 +1467,13 @@ static int pthread_cond_timedwait_WRK(pthread_cond_t* cond,
                   pthread_mutex_t*,mutex);
    }
 
+#if defined(VGO_darwin)
+   DO_CREQ_v_WW(_VG_USERREQ__HG_PTHREAD_COND_WAIT_INNER, pthread_mutex_t*,mutex, long,1);
+#endif
    CALL_FN_W_WWW(ret, fn, cond,mutex,abstime);
+#if defined(VGO_darwin)
+   DO_CREQ_v_WW(_VG_USERREQ__HG_PTHREAD_COND_WAIT_INNER, pthread_mutex_t*,mutex, long,0);
+#endif
 
    if (mutex_is_valid && !abstime_is_valid && ret != EINVAL) {
       DO_PthAPIerror("Bug in libpthread: pthread_cond_timedwait "

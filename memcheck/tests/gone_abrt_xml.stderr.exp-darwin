@@ -36,7 +36,6 @@ aborting ...
   <signo>6</signo>
   <signame>SIGABRT</signame>
   <sicode>0</sicode>
-  <siaddr>0x........</siaddr>
   <stack>
   </stack>
 </fatal_signal>

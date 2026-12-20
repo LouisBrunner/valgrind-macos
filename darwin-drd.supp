@@ -496,6 +496,14 @@
 }
 
 {
+   macOS1015:cf-initializer-objc-class-realize
+   drd:ConflictingAccess
+   ...
+   obj:*/CoreFoundation.framework/Versions/A/CoreFoundation
+   obj:*/usr/lib/dyld
+}
+
+{
    macOS1100:_os_semaphore_wait.cold.1
    drd:ConflictingAccess
    fun:_os_semaphore_wait.cold.1

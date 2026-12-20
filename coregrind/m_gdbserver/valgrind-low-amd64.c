@@ -100,23 +100,25 @@ static struct reg regs[] = {
   { "mxcsr", 4256, 32  },
 #if defined(VGO_linux)
   { "orig_rax", 4288, 64 },
+  { "fs_base", 4352, 64 },
+  { "gs_base", 4416, 64 },
 #endif
-  { "ymm0h", 4352, 128 }, // The ymm?h registers only to be given to GDB
-  { "ymm1h", 4480, 128 }, // if Valgrind is running with AVX instructions.
-  { "ymm2h", 4608, 128 },
-  { "ymm3h", 4736, 128 },
-  { "ymm4h", 4864, 128 },
-  { "ymm5h", 4992, 128 },
-  { "ymm6h", 5120, 128 },
-  { "ymm7h", 5248, 128 },
-  { "ymm8h", 5376, 128 },
-  { "ymm9h", 5504, 128 },
-  { "ymm10h", 5632, 128 },
-  { "ymm11h", 5760, 128 },
-  { "ymm12h", 5888, 128 },
-  { "ymm13h", 6016, 128 },
-  { "ymm14h", 6144, 128 },
-  { "ymm15h", 6272, 128 }
+  { "ymm0h", 4480, 128 }, // The ymm?h registers only to be given to GDB
+  { "ymm1h", 4608, 128 }, // if Valgrind is running with AVX instructions.
+  { "ymm2h", 4736, 128 },
+  { "ymm3h", 4864, 128 },
+  { "ymm4h", 4992, 128 },
+  { "ymm5h", 5120, 128 },
+  { "ymm6h", 5248, 128 },
+  { "ymm7h", 5376, 128 },
+  { "ymm8h", 5504, 128 },
+  { "ymm9h", 5632, 128 },
+  { "ymm10h", 5760, 128 },
+  { "ymm11h", 5888, 128 },
+  { "ymm12h", 6016, 128 },
+  { "ymm13h", 6144, 128 },
+  { "ymm14h", 6272, 128 },
+  { "ymm15h", 6400, 128 }
 };
 static const char *expedite_regs[] = { "rbp", "rsp", "rip", 0 };
 #define max_num_regs (sizeof (regs) / sizeof (regs[0]))
@@ -152,6 +154,11 @@ void transfer_register (ThreadId tid, int abs_regno, void * buf,
    *mod = False;
 
    VexGuestAMD64State* amd64 = (VexGuestAMD64State*) get_arch (set, tst);
+
+#if !defined(VGO_linux)
+   if (regno >= 57)
+      regno += 3; // no orig_rax, fs_base and gs_base
+#endif
 
    switch (regno) { 
    // numbers here have to match the order of regs above.
@@ -281,22 +288,24 @@ void transfer_register (ThreadId tid, int abs_regno, void * buf,
       }
       break;
    case 57: *mod = False; break; // GDBTD???? VEX equivalent { "orig_rax"},
-   case 58: VG_(transfer) (&amd64->guest_YMM0[4],  buf, dir, size, mod); break;
-   case 59: VG_(transfer) (&amd64->guest_YMM1[4],  buf, dir, size, mod); break;
-   case 60: VG_(transfer) (&amd64->guest_YMM2[4],  buf, dir, size, mod); break;
-   case 61: VG_(transfer) (&amd64->guest_YMM3[4],  buf, dir, size, mod); break;
-   case 62: VG_(transfer) (&amd64->guest_YMM4[4],  buf, dir, size, mod); break;
-   case 63: VG_(transfer) (&amd64->guest_YMM5[4],  buf, dir, size, mod); break;
-   case 64: VG_(transfer) (&amd64->guest_YMM6[4],  buf, dir, size, mod); break;
-   case 65: VG_(transfer) (&amd64->guest_YMM7[4],  buf, dir, size, mod); break;
-   case 66: VG_(transfer) (&amd64->guest_YMM8[4],  buf, dir, size, mod); break;
-   case 67: VG_(transfer) (&amd64->guest_YMM9[4],  buf, dir, size, mod); break;
-   case 68: VG_(transfer) (&amd64->guest_YMM10[4], buf, dir, size, mod); break;
-   case 69: VG_(transfer) (&amd64->guest_YMM11[4], buf, dir, size, mod); break;
-   case 70: VG_(transfer) (&amd64->guest_YMM12[4], buf, dir, size, mod); break;
-   case 71: VG_(transfer) (&amd64->guest_YMM13[4], buf, dir, size, mod); break;
-   case 72: VG_(transfer) (&amd64->guest_YMM14[4], buf, dir, size, mod); break;
-   case 73: VG_(transfer) (&amd64->guest_YMM15[4], buf, dir, size, mod); break;
+   case 58: VG_(transfer) (&amd64->guest_FS_CONST, buf, dir, size, mod); break;
+   case 59: VG_(transfer) (&amd64->guest_GS_CONST, buf, dir, size, mod); break;
+   case 60: VG_(transfer) (&amd64->guest_YMM0[4],  buf, dir, size, mod); break;
+   case 61: VG_(transfer) (&amd64->guest_YMM1[4],  buf, dir, size, mod); break;
+   case 62: VG_(transfer) (&amd64->guest_YMM2[4],  buf, dir, size, mod); break;
+   case 63: VG_(transfer) (&amd64->guest_YMM3[4],  buf, dir, size, mod); break;
+   case 64: VG_(transfer) (&amd64->guest_YMM4[4],  buf, dir, size, mod); break;
+   case 65: VG_(transfer) (&amd64->guest_YMM5[4],  buf, dir, size, mod); break;
+   case 66: VG_(transfer) (&amd64->guest_YMM6[4],  buf, dir, size, mod); break;
+   case 67: VG_(transfer) (&amd64->guest_YMM7[4],  buf, dir, size, mod); break;
+   case 68: VG_(transfer) (&amd64->guest_YMM8[4],  buf, dir, size, mod); break;
+   case 69: VG_(transfer) (&amd64->guest_YMM9[4],  buf, dir, size, mod); break;
+   case 70: VG_(transfer) (&amd64->guest_YMM10[4], buf, dir, size, mod); break;
+   case 71: VG_(transfer) (&amd64->guest_YMM11[4], buf, dir, size, mod); break;
+   case 72: VG_(transfer) (&amd64->guest_YMM12[4], buf, dir, size, mod); break;
+   case 73: VG_(transfer) (&amd64->guest_YMM13[4], buf, dir, size, mod); break;
+   case 74: VG_(transfer) (&amd64->guest_YMM14[4], buf, dir, size, mod); break;
+   case 75: VG_(transfer) (&amd64->guest_YMM15[4], buf, dir, size, mod); break;
    default: vg_assert(0);
    }
 }
@@ -330,7 +339,7 @@ const char* target_xml (Bool shadow_mode)
       if (have_avx())
          return "amd64-avx-linux.xml";
       else
-         return NULL;
+         return "amd64-linux.xml";
 #else
       if (have_avx())
          return "amd64-avx-coresse.xml";

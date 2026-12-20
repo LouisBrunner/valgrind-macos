@@ -700,6 +700,9 @@ GDBSERVER_XML_FILES = \
 	m_gdbserver/64bit-linux-valgrind-s1.xml \
 	m_gdbserver/64bit-linux-valgrind-s2.xml \
 	m_gdbserver/64bit-linux.xml \
+	m_gdbserver/64bit-segments-valgrind-s1.xml \
+	m_gdbserver/64bit-segments-valgrind-s2.xml \
+	m_gdbserver/64bit-segments.xml \
 	m_gdbserver/64bit-sse-valgrind-s1.xml \
 	m_gdbserver/64bit-sse-valgrind-s2.xml \
 	m_gdbserver/64bit-sse.xml \
@@ -709,6 +712,7 @@ GDBSERVER_XML_FILES = \
 	m_gdbserver/amd64-avx-linux.xml \
 	m_gdbserver/amd64-coresse-valgrind.xml \
 	m_gdbserver/amd64-linux-valgrind.xml \
+	m_gdbserver/amd64-linux.xml \
 	m_gdbserver/arm-core-valgrind-s1.xml \
 	m_gdbserver/arm-core-valgrind-s2.xml \
 	m_gdbserver/arm-core.xml \

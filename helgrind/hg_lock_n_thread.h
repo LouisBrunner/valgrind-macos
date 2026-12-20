@@ -120,6 +120,9 @@ typedef
 #if defined(VGO_solaris)
       Int      bind_guard_flag; /* Bind flag from the runtime linker. */
 #endif /* VGO_solaris */
+#if defined(VGO_darwin)
+      Addr     cond_wait_mutex;
+#endif
    }
    Thread;
 

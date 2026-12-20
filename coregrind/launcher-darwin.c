@@ -370,7 +370,8 @@ int main(int argc, char** argv, char** envp)
    }
 
    cwd = getcwd(NULL, 0);
-   if (!cwd) barf("Current directory no longer exists.");
+   if (!cwd)
+      cwd = strdup("");
 
    /* Figure out the name of this executable (viz, the launcher), so
       we can tell stage2.  stage2 will use the name for recursive
@@ -399,6 +400,7 @@ int main(int argc, char** argv, char** envp)
 
    /* tediously augment the env: VALGRIND_STARTUP_PWD_%PID_XYZZY=current_working_dir */
    asprintf(&set_cwd, "VALGRIND_STARTUP_PWD_%d_XYZZY=%s", getppid(), cwd);
+   free(cwd);
 
    // Note that Apple binaries get a secret fourth arg, "char* apple", which
    // contains the executable path.  Don't forget about it.

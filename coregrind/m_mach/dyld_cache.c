@@ -53,6 +53,8 @@
 
 #include <mach-o/loader.h>
 #include <mach-o/fat.h>
+#include <mach/mach_vm.h>
+#include <mach/mach_init.h>
 
 // Only supported on macOS 11 onwards which is 64bit only
 # define MACH_HEADER mach_header_64
@@ -91,6 +93,64 @@ static Addr calculate_relative(const dyld_cache_header * header, Addr offset) {
 
 static Addr calculate_unslid(Addr addr) {
   return addr + dyld_cache.slide;
+}
+
+/*
+ * Regions from dyld_cache_header contain dynamicDataMaxSize.
+ * That max size may be larger than the actual size. We need
+ * to get that actuakl size from the kernel.
+ *
+ * There is some code duplication with parse_procselfmaps in
+ * aspacemge-linux.c, maybe the common code could be
+ * refactored.
+ */
+static void notify_mmap_from_kernel_vm_region(Addr start, SizeT len)
+{
+   Addr end = start + len;
+   Addr current = start;
+   unsigned int depth = 0;
+   
+   while (current < end)
+   {
+      mach_vm_address_t addr;
+      mach_vm_size_t size = 0;
+      vm_region_submap_short_info_data_64_t info;
+      kern_return_t kr;
+
+      while (1) {
+         mach_msg_type_number_t info_count
+            = VM_REGION_SUBMAP_SHORT_INFO_COUNT_64;
+         addr = current;
+         kr = mach_vm_region_recurse(mach_task_self(), &addr, &size, &depth,
+                                     (vm_region_info_t)&info, &info_count);
+         if (kr != KERN_SUCCESS || !info.is_submap)
+            break;
+         ++depth;
+      }
+      if (kr != KERN_SUCCESS)
+         return; // all done
+         
+      Addr region_start = addr;
+      Addr region_end = addr + size;
+      if (region_start >= end || region_end <= current)
+         return; // reached current region with only a hole
+
+      // clamp region to input address range
+      if (region_start < current)
+         region_start = current;
+      if (region_end > end)
+         region_end = end;
+         
+      VG_(debugLog)(2, "dyld_cache",
+                    "notify %#lx-%#lx prot %#x (from kernel vm region %#lx-%#lx)\n",
+                    region_start, region_end, (UInt)(info.protection & 7), start, end);
+
+      ML_(notify_core_and_tool_of_mmap)(region_start, region_end - region_start,
+                                        info.protection & 7,
+                                        VKI_MAP_PRIVATE | VKI_MAP_ANONYMOUS,
+                                        -1, 0);
+      current = region_end;
+   }
 }
 
 static int try_to_init_header(Addr address) {
@@ -147,7 +207,9 @@ static int try_to_init_header(Addr address) {
   }
 
   if (dyld_cache.header->mappingOffset >= __offsetof(dyld_cache_header, dynamicDataMaxSize) && header->dynamicDataMaxSize > 0) {
-    ML_(notify_core_and_tool_of_mmap)(calculate_relative(header, header->dynamicDataOffset), header->dynamicDataMaxSize, VKI_PROT_READ|VKI_PROT_WRITE, VKI_MAP_PRIVATE | VKI_MAP_ANONYMOUS, -1, 0);
+    notify_mmap_from_kernel_vm_region(calculate_relative(header, header->dynamicDataOffset),
+                                      header->dynamicDataMaxSize);
+
   }
 
   return 1;

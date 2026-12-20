@@ -1023,6 +1023,25 @@ Bool ML_(read_macho_debug_info)( struct _DebugInfo* di )
                di->data_debug_svma = di->data_svma;
                di->data_debug_bias = di->data_bias;
             }
+
+            /*
+             * macOS 13 and on the linker changed and exes
+             * with only file static variables only have __bss
+             * as __DATA.
+             */
+            if (!di->data_present
+                && 0 == VG_(strcmp)(&seg.segname[0], "__DATA")
+                && seg.filesize == 0 && seg.vmsize != 0
+                && (seg.initprot & 3) == 3
+                && di->text_present) {
+               di->data_present = True;
+               di->data_svma = (Addr)seg.vmaddr;
+               di->data_avma = di->data_svma + di->data_bias;
+               di->data_size = seg.vmsize;
+               di->data_bias = di->text_bias;
+               di->data_debug_svma = di->data_svma;
+               di->data_debug_bias = di->data_bias;
+            }
             /* We store __DATA_DIRTY inside .sdata (because they correspond somewhat).
                Some binaries have very important information there,
                notably dyld and its dyld_all_image_infos. */

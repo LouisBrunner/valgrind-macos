@@ -1030,6 +1030,7 @@ configure~
 /memcheck/tests/stpncpy
 /memcheck/tests/strchr
 /memcheck/tests/str_tester
+/memcheck/tests/str_undef_tail
 /memcheck/tests/supp1
 /memcheck/tests/supp2
 /memcheck/tests/suppfree
@@ -1142,6 +1143,7 @@ configure~
 /memcheck/tests/arm64/Makefile
 /memcheck/tests/arm64/Makefile.in
 /memcheck/tests/arm64/bug484935
+/memcheck/tests/arm64/partial_defined_arm64
 
 # /memcheck/tests/arm64-linux/
 /memcheck/tests/arm64-linux/.deps
@@ -1176,6 +1178,7 @@ configure~
 /memcheck/tests/darwin/Makefile.in
 /memcheck/tests/darwin/aio
 /memcheck/tests/darwin/aligned_alloc
+/memcheck/tests/darwin/aligned_alloc_c17
 /memcheck/tests/darwin/bug437790
 /memcheck/tests/darwin/deep_badparam
 /memcheck/tests/darwin/env
@@ -1443,6 +1446,7 @@ configure~
 /memcheck/tests/freebsd/aiov
 /memcheck/tests/freebsd/aio_read
 /memcheck/tests/freebsd/aligned_alloc
+/memcheck/tests/freebsd/aligned_alloc_c17
 /memcheck/tests/freebsd/bug452274
 /memcheck/tests/freebsd/bug464476
 /memcheck/tests/freebsd/bug470713

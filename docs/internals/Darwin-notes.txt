@@ -68,8 +68,11 @@ December 2025). I'm not sure when both of those became supported.
 Definitely neither are on Mac OS 10.7 with XCode 4.6.3. And equally
 definitely both are supported on macOS 10.13 with XCode 10.1. That
 means that I don't know which is the oldest version of macOS that
-will build Valgrind (as of December 2025). Somewhere between 10.8 (Darwin 12)
-and 10.12 (Darwin 16).
+will build Valgrind using Apple's XCode tools (as of December 2025).
+Somewhere between 10.8 (Darwin 12) and 10.12 (Darwin 16).
+
+MacPorts supports most old versions of Darwin. Thieir build system
+allows choosing recent versions of GCC and clang.
 
 Massif on Darwin
 ~~~~~~~~~~~~~~~~
@@ -106,7 +109,7 @@ the allocation totals. In that case consider trying
   corresponds to the unaccounted size and then use gdb
   and put a breakpoint on that allocation function.
 
-DHAT has similar issues but no --ignore-fn option (yet).
+DHAT has similar issues.
 
 
 Valgrind-developer notes, todos re the MacOSX port
@@ -168,3 +171,26 @@ scheduler.c: #ifdeffery in VG_(get_thread_out_of_syscall)
 look at notes in coregrind/Makefile.am re Mach RPC interface
 definitions.  See if we can get rid of any more stuff now that
 m_debugstub is gone.
+
+gdbserver issues
+~~~~~~~~~~~~~~~~
+Darwin does not have a mechanism for interrupting a running process
+(e.g., i you attach, continue then hist ctrl-c the running process
+does not get interrupted).
+
+There is a problem related to "monitor v.kill". On Darwin it seems as
+though the Valgrind process terminates before finishing the handshaking
+sequence. That doesn't seem too serious but it does impact the regression
+tests  because GDB keeps waiting rather than completing the shutdown and
+printing "Remote connection closed".
+
+x86 support
+~~~~~~~~~~~
+Darwin uses some AVX instructions on x86 (for instance, macOS 10.13
+libc uses VMOVSS in the "log()" function). Unfortunately I don't think
+that Darwin uses CPUID to determine whether this is available or not.
+Rather, it uses the COMMPAGE. cpu_capabilities,h has macros like
+kHasAVX1_0 and kHasFMA. The COMMPAGE is a fixed read-only mapping done
+by the kernel (and so shared by the host and the guest). I don't know
+what we can do about that. In 2026 this is not much of an issue since
+Darwin x86 is long obsolete.

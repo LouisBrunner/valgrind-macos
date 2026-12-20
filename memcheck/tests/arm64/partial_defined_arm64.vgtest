@@ -1,0 +1,2 @@
+prog: partial_defined_arm64
+vgopts: -q

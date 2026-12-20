@@ -186,6 +186,9 @@ static Thread* mk_Thread ( Thr* hbthr ) {
 #if defined(VGO_solaris)
    thread->bind_guard_flag = 0;
 #endif /* VGO_solaris */
+#if defined(VGO_darwin)
+   thread->cond_wait_mutex = 0;
+#endif
 
    admin_threads        = thread;
    return thread;
@@ -2196,6 +2199,11 @@ static void evh__HG_PTHREAD_MUTEX_LOCK_PRE ( ThreadId tid,
    thr = map_threads_maybe_lookup( tid );
    tl_assert(thr); /* cannot fail - Thread* must already exist */
 
+#if defined(VGO_darwin)
+   if (thr->cond_wait_mutex == (Addr)mutex)
+      return;
+#endif
+
    lk = map_locks_maybe_lookup( (Addr)mutex );
 
    if (lk && (lk->kind == LK_rdwr)) {
@@ -2234,6 +2242,10 @@ static void evh__HG_PTHREAD_MUTEX_LOCK_POST ( ThreadId tid, void* mutex )
 
    thr = map_threads_maybe_lookup( tid );
    tl_assert(thr); /* cannot fail - Thread* must already exist */
+#if defined(VGO_darwin)
+   if (thr->cond_wait_mutex == (Addr)mutex)
+      return;
+#endif
 
    evhH__post_thread_w_acquires_lock( 
       thr, 
@@ -2252,6 +2264,10 @@ static void evh__HG_PTHREAD_MUTEX_UNLOCK_PRE ( ThreadId tid, void* mutex )
 
    thr = map_threads_maybe_lookup( tid );
    tl_assert(thr); /* cannot fail - Thread* must already exist */
+#if defined(VGO_darwin)
+   if (thr->cond_wait_mutex == (Addr)mutex)
+      return;
+#endif
 
    evhH__pre_thread_releases_lock( thr, (Addr)mutex, False/*!isRDWR*/ );
 }
@@ -2265,6 +2281,10 @@ static void evh__HG_PTHREAD_MUTEX_UNLOCK_POST ( ThreadId tid, void* mutex )
                   (Int)tid, (void*)mutex );
    thr = map_threads_maybe_lookup( tid );
    tl_assert(thr); /* cannot fail - Thread* must already exist */
+#if defined(VGO_darwin)
+   if (thr->cond_wait_mutex == (Addr)mutex)
+      return;
+#endif
 
    // anything we should do here?
 }
@@ -2591,6 +2611,9 @@ static Bool evh__HG_PTHREAD_COND_WAIT_PRE ( ThreadId tid,
          thr, "pthread_cond_{timed}wait: cond is associated "
               "with a different mutex");
    }
+#if defined(VGO_darwin)
+   thr->cond_wait_mutex = (Addr)mutex;
+#endif
    cvi->nWaiters++;
 
    return lk_valid;
@@ -2643,6 +2666,9 @@ static void evh__HG_PTHREAD_COND_WAIT_POST ( ThreadId tid,
    /* anyway, acquire a dependency on it. */
    libhb_so_recv( thr->hbthr, cvi->so, True/*strong_recv*/ );
 
+#if defined(VGO_darwin)
+   thr->cond_wait_mutex = 0;
+#endif
    cvi->nWaiters--;
 }
 

@@ -508,8 +508,18 @@ HWord mips_dirtyhelper_rdhwr ( UInt rd )
                     : "$8", "$f20", "$f21"                          \
                    );
 
+/* FR=1 needs a MIPS32 Release 2 or later FPU, so the asm for it may use
+   Release 2 instructions even in a Release 1 build. */
+#if defined(__mips__) && (__mips == 32) &&                                  \
+    (!defined(__mips_isa_rev) || (__mips_isa_rev < 2))
+#define ASM_SET_FP64_ISA ".set  mips32r2"    "\n\t"
+#else
+#define ASM_SET_FP64_ISA
+#endif
+
 #define ASM_VOLATILE_UNARY64(inst)                                  \
    __asm__ volatile(".set  push"         "\n\t"                     \
+                    ASM_SET_FP64_ISA                                \
                     ".set  hardfloat"    "\n\t"                     \
                     ".set  fp=64"        "\n\t"                     \
                     "cfc1  $8,   $31"    "\n\t"                     \
@@ -707,8 +717,7 @@ extern UInt mips_dirtyhelper_calculate_FCSR_fp64 ( void* gs, UInt fs, UInt ft,
                                                    flt_op inst )
 {
    UInt ret = 0;
-#if defined(__mips__) && ((__mips == 64) ||                                  \
-                          (defined(__mips_isa_rev) && (__mips_isa_rev >= 2)))
+#if defined(__mips__)
 #if defined(VGA_mips32)
    VexGuestMIPS32State* guest_state = (VexGuestMIPS32State*)gs;
 #else

@@ -752,6 +752,18 @@ typedef
    operations.  Default: EdcAUTO */
 extern ExpensiveDefinednessChecks MC_(clo_expensive_definedness_checks);
 
+/* Indicates whether we want to report errors for
+ * aligned_alloc size not a multiple of the alignment (C11)
+ * or not (C17 but retrospective. */
+typedef
+   enum {
+      AlignedAllocSizeMultipleOfAlignmentC11,
+      AlignedAllocSizeMultipleOfAlignmentC17
+   }
+   AlignedAllocSizeMultipleOfAlignment;
+
+extern AlignedAllocSizeMultipleOfAlignment MC_(clo_aligned_alloc_size_multiple_of_alignment);
+
 /* Do we have a range of stack offsets to ignore?  Default: NO */
 extern Bool MC_(clo_ignore_range_below_sp);
 extern UInt MC_(clo_ignore_range_below_sp__first_offset);

@@ -255,6 +255,18 @@
    fun:_dl_runtime_resolve_avx_slow
 }
 
+# On MIPS, ld.so relocates itself using a temporary link_map on the stack
+# that it only partly clears, and then copies l_mach from it into its own
+# link_map, so the FP ABI in there is never initialised.  ld.so reads it
+# each time it checks whether a new object can be loaded, in
+# cached_fpabi_reject_phdr_p, which is usually inlined into
+# elf_machine_reject_phdr_p.
+{
+   dl-mips-rtld-fpabi
+   Memcheck:Cond
+   fun:*_reject_phdr_p
+}
+
 # The main thread dynamic thread vector, DTV, which contains pointers
 # to thread local variables, isn't freed.  There are a couple of call
 # patterns that can cause it to be extended.

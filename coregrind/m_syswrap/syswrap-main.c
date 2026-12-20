@@ -1640,10 +1640,12 @@ void putSyscallStatusIntoGuestState ( /*IN*/ ThreadId tid,
       OFFSET_x86_EAX, sizeof(UInt) );
    VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
       OFFSET_x86_EDX, sizeof(UInt) );
-   // GrP fixme sets defined for entire eflags, not just bit c
+   // sets defined for entire eflags, not just bit c
    VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
       offsetof(VexGuestX86State, guest_CC_DEP1), sizeof(UInt) );
-
+   VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
+      offsetof(VexGuestX86State, guest_CC_DEP2), sizeof(UInt) );
+ 
 #elif defined(VGP_amd64_freebsd)
    VexGuestAMD64State* gst = (VexGuestAMD64State*)gst_vanilla;
    vg_assert(canonical->what == SsComplete);
@@ -1659,9 +1661,11 @@ void putSyscallStatusIntoGuestState ( /*IN*/ ThreadId tid,
       OFFSET_amd64_RAX, sizeof(ULong) );
    VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
       OFFSET_amd64_RDX, sizeof(ULong) );
-   // GrP fixme sets defined for entire eflags, not just bit c
+   // sets defined for entire rflags, not just bit c
    VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
       offsetof(VexGuestAMD64State, guest_CC_DEP1), sizeof(ULong) );
+   VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
+      offsetof(VexGuestAMD64State, guest_CC_DEP2), sizeof(ULong) );
 
 #  elif defined(VGP_arm64_freebsd)
    VexGuestARM64State* gst = (VexGuestARM64State*)gst_vanilla;
@@ -1676,11 +1680,14 @@ void putSyscallStatusIntoGuestState ( /*IN*/ ThreadId tid,
    }
 
    VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
-            OFFSET_arm64_X0, sizeof(ULong) );
+      OFFSET_arm64_X0, sizeof(ULong) );
    VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
-            OFFSET_arm64_X1, sizeof(ULong) );
+      OFFSET_arm64_X1, sizeof(ULong) );
+   // sets defined for entire nzcv flags, not just bit c
    VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
-            offsetof(VexGuestARM64State, guest_CC_DEP1), sizeof(ULong) );
+      offsetof(VexGuestARM64State, guest_CC_DEP1), sizeof(ULong) );
+   VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
+      offsetof(VexGuestARM64State, guest_CC_DEP2), sizeof(ULong) );
 
 #elif defined(VGP_x86_darwin)
    VexGuestX86State* gst = (VexGuestX86State*)gst_vanilla;
@@ -1705,11 +1712,10 @@ void putSyscallStatusIntoGuestState ( /*IN*/ ThreadId tid,
                    OFFSET_x86_EDX, sizeof(UInt) );
          LibVEX_GuestX86_put_eflag_c( sres._mode==SysRes_UNIX_ERR ? 1 : 0,
                                       gst );
-         // GrP fixme sets defined for entire eflags, not just bit c
-         // DDD: this breaks exp-ptrcheck.
-         VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
+         // sets defined for entire eflags, not just bit c
+         VG_TRACK( post_reg_write, Vg_CoreSysCall, tid, 
                    offsetof(VexGuestX86State, guest_CC_DEP1), sizeof(UInt) );
-         VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
+         VG_TRACK( post_reg_write, Vg_CoreSysCall, tid, 
                    offsetof(VexGuestX86State, guest_CC_DEP2), sizeof(UInt) );
          break;
       default:
@@ -1740,11 +1746,10 @@ void putSyscallStatusIntoGuestState ( /*IN*/ ThreadId tid,
                    OFFSET_amd64_RDX, sizeof(ULong) );
          LibVEX_GuestAMD64_put_rflag_c( sres._mode==SysRes_UNIX_ERR ? 1 : 0,
                                         gst );
-         // GrP fixme sets defined for entire rflags, not just bit c
-         // DDD: this breaks exp-ptrcheck.
-         VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
+         // sets defined for entire rflags, not just bit c
+         VG_TRACK( post_reg_write, Vg_CoreSysCall, tid, 
                    offsetof(VexGuestAMD64State, guest_CC_DEP1), sizeof(ULong) );
-         VG_TRACK( post_reg_write, Vg_CoreSysCall, tid,
+         VG_TRACK( post_reg_write, Vg_CoreSysCall, tid, 
                    offsetof(VexGuestAMD64State, guest_CC_DEP2), sizeof(ULong) );
          break;
       default:

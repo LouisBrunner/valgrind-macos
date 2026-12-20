@@ -289,6 +289,9 @@ s/^0x........ in \(\w\+ (\)/\1/
 #	illumos, but only when building the port
 /\.\/gdb: warning: Couldn't determine a path for the index cache directory\./d
 
+# macOS exit message
+s/\[Inferior 1 (Remote target) exited with code 01\]/Program exited with code 01./
+
 EOF
 
 dir=`dirname $0`

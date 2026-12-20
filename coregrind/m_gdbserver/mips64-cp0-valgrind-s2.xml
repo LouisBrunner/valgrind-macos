@@ -7,7 +7,7 @@
 
 <!DOCTYPE feature SYSTEM "gdb-target.dtd">
 <feature name="org.gnu.gdb.mips.cp0.valgrind.s2">
-  <reg name="statuss2" bitsize="64" regnum="32"/>
-  <reg name="badvaddrs2" bitsize="64" regnum="35"/>
-  <reg name="causes2" bitsize="64" regnum="36"/>
+  <reg name="statuss2" bitsize="64" regnum="178"/>
+  <reg name="badvaddrs2" bitsize="64" regnum="181"/>
+  <reg name="causes2" bitsize="64" regnum="182"/>
 </feature>

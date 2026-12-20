@@ -2611,9 +2611,6 @@ static Bool evh__HG_PTHREAD_COND_WAIT_PRE ( ThreadId tid,
          thr, "pthread_cond_{timed}wait: cond is associated "
               "with a different mutex");
    }
-#if defined(VGO_darwin)
-   thr->cond_wait_mutex = (Addr)mutex;
-#endif
    cvi->nWaiters++;
 
    return lk_valid;
@@ -2666,11 +2663,24 @@ static void evh__HG_PTHREAD_COND_WAIT_POST ( ThreadId tid,
    /* anyway, acquire a dependency on it. */
    libhb_so_recv( thr->hbthr, cvi->so, True/*strong_recv*/ );
 
-#if defined(VGO_darwin)
-   thr->cond_wait_mutex = 0;
-#endif
    cvi->nWaiters--;
 }
+
+#if defined(VGO_darwin)
+/*
+ * Darwin libc internals will try to lock and unlock this mutex.
+ * We also do that, resulting in double locks and unlocks.
+ * So we stash away the cond var mutex for pthread cond wait
+ * functions and check it in mutex lock / unlock.
+ */
+static void evh__HG_PTHREAD_COND_WAIT_INNER ( ThreadId tid, void* mutex, Bool pre )
+{
+   Thread* thr = map_threads_maybe_lookup( tid );
+   tl_assert(thr);
+
+   thr->cond_wait_mutex = pre ? (Addr)mutex : 0;
+}
+#endif
 
 static void evh__HG_PTHREAD_COND_INIT_POST ( ThreadId tid,
                                              void* cond, void* cond_attr )
@@ -5632,6 +5642,12 @@ Bool hg_handle_client_request ( ThreadId tid, UWord* args, UWord* ret)
                                             (Bool)args[3] );
          HG_(thread_leave_synchr)(map_threads_maybe_lookup(tid));
          break;
+
+#if defined(VGO_darwin)
+      case _VG_USERREQ__HG_PTHREAD_COND_WAIT_INNER:
+         evh__HG_PTHREAD_COND_WAIT_INNER( tid, (void*)args[1], (Bool)args[2] );
+         break;
+#endif
 
       case _VG_USERREQ__HG_PTHREAD_RWLOCK_INIT_POST:
          evh__HG_PTHREAD_RWLOCK_INIT_POST( tid, (void*)args[1] );

@@ -215,6 +215,7 @@ EXTRA_DIST = \
 	big_debuginfo_symbol.vgtest \
 	describe-block.stderr.exp describe-block.vgtest \
 	descr_belowsp.vgtest descr_belowsp.stderr.exp \
+	descr_belowsp.stderr.exp-darwin \
 	doublefree.stderr.exp doublefree.vgtest \
 	dw4.vgtest dw4.stderr.exp dw4.stderr.exp-solaris \
 		dw4.stderr.exp-darwin \

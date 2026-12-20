@@ -27,6 +27,7 @@ version 13 Sonoma (amd64 only).
 
 * ==================== FIXED BUGS =====================
 
+199681  none/tests/async-sigs fails on OS X
 234814  Valgrind handles signals on Linux and Mac OS differently.
 235681  helgrind incorrectly flags valid pthread_cond_wait usage
         as recursive lock of non-recursive mutex

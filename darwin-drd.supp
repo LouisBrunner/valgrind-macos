@@ -515,8 +515,6 @@
    fun:pthread_mutex_lock*
    ...
    fun:xpc_atfork_child
-   fun:libSystem_atfork_child
-   fun:fork
 }
 
 {

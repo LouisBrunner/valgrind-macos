@@ -510,6 +510,13 @@
 }
 
 {
+   macOS1200:dyld-internal-conflict
+   drd:ConflictingAccess
+   obj:*/usr/lib/dyld
+   obj:*/usr/lib/dyld
+}
+
+{
    macOS1300:objc-atfork-child-relock
    drd:MutexErr
    fun:pthread_mutex_lock*

@@ -8332,6 +8332,7 @@ Bool dis_ARM64_branch_etc(/*MB_OUT*/DisResult* dres, UInt insn,
       D5 3C FA 110 Rt  MRS Xt, acntvct_el0 (S3_4_c15_c10_6 on Darwin)
    */
    if ((INSN(31,0) & 0xFFFFFFE0) == 0xD53BE040
+      || (INSN(31,0) & 0xFFFFFFE0) == 0xD53BE0E0 /* cntvctss_el0 */
       || (INSN(31,0) & 0xFFFFFFC0) == 0xD53CFAC0
    ) {
       UInt     tt   = INSN(4,0);
@@ -8387,7 +8388,8 @@ Bool dis_ARM64_branch_etc(/*MB_OUT*/DisResult* dres, UInt insn,
       This is always RO at EL0, so it's safe to pass through to the host.
       D5 3B E0 001 Rt  MRS Xt, cntpct_el0
    */
-   if ((INSN(31,0) & 0xFFFFFFE0) == 0xD53BE020) {
+   if ((INSN(31,0) & 0xFFFFFFE0) == 0xD53BE020
+      || (INSN(31,0) & 0xFFFFFFE0) == 0xD53BE0C0 /* cntpctss_el0 */) {
       UInt     tt   = INSN(4,0);
       IRTemp   val  = newTemp(Ity_I64);
       IRExpr** args = mkIRExprVec_0();

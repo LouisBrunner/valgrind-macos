@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <pthread.h>
 
-pthread_t thread;
+pthread_t thread[2];
 
 void* thread3 (void* d)
 {
@@ -34,8 +34,8 @@ void* thread2 (void* d)
 
 int main (){
 
-  pthread_create (&thread, NULL, thread2, NULL);
-  pthread_create (&thread, NULL, thread3, NULL);
+  pthread_create (&thread[0], NULL, thread2, NULL);
+  pthread_create (&thread[1], NULL, thread3, NULL);
 
   //Thread 1
   int count1 = 0;
@@ -44,7 +44,8 @@ int main (){
     printf("Thread 1: %d\n", count1++);
   }
 
-  pthread_join(thread,NULL);
+  pthread_join(thread[0],NULL);
+  pthread_join(thread[1],NULL);
   return 0;
 }
 

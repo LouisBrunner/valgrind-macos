@@ -68,6 +68,8 @@ version 13 Sonoma (amd64 only).
 530244  FreeBSD redir: typo in strnlen replacement
 530495  FreeBSD and Darwin: syscall carry flag not correctly tracked
 530545  Darwin: improve async signal detection
+530654  Darwin: helgrind/tests/pth_mempcpy_false_races regtest
+        fails intermittently
 
 
 The following bugs have been fixed or resolved.  Note that "n-i-bz"

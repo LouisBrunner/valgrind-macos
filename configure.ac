@@ -2501,8 +2501,23 @@ AM_CONDITIONAL(HAVE_PROCMAP_QUERY, [test x$ac_have_procmap_query = xyes])
 
 case "${host_cpu}" in
     mips*)
+        # MIPS R6 code cannot be linked with code for earlier revisions, so
+        # do not pick another revision for a compiler that targets R6.
+        AC_MSG_CHECKING([if gcc is producing mips R6 binaries])
+        AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#if !defined(__mips_isa_rev) || __mips_isa_rev < 6
+#error NO
+#endif
+        ]])], [
+        vg_cv_mips_r6=yes
+        AC_MSG_RESULT([yes])
+        ], [
+        vg_cv_mips_r6=no
+        AC_MSG_RESULT([no])
+        ])
+
         ARCH=$(echo "$CFLAGS" | grep -E -e '-march=@<:@^ @:>@+' -e '\B-mips@<:@^ +@:>@')
-        if test -z "$ARCH"; then
+        if test -z "$ARCH" -a x$vg_cv_mips_r6 = xno; then
           # does this compiler support -march=mips32 (mips32 default) ?
           AC_MSG_CHECKING([if gcc accepts -march=mips32 -mabi=32])
 
@@ -2587,7 +2602,7 @@ esac
 
 
 ARCH=$(echo "$CFLAGS" | grep -E -e '-march=@<:@^ @:>@+' -e '\B-mips@<:@^ +@:>@')
-if test -z "$ARCH"; then
+if test -z "$ARCH" -a x$vg_cv_mips_r6 != xyes; then
   # does this compiler support -march=octeon (Cavium OCTEON I Specific) ?
   AC_MSG_CHECKING([if gcc accepts -march=octeon])
 
@@ -2656,7 +2671,11 @@ AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
 #endif
 ]])], [
 VGCONF_ABI=N32
-FLAG_M64="-march=mips64r2 -mabi=n32"
+if test x$vg_cv_mips_r6 = xyes; then
+  FLAG_M64="-mabi=n32"
+else
+  FLAG_M64="-march=mips64r2 -mabi=n32"
+fi
 AC_MSG_RESULT([yes])
 ], [
 AC_MSG_RESULT([no])
@@ -2703,7 +2722,11 @@ if test "$ARCH_MAX" = "mips64" -a "x$VGCONF_ABI" = "x"; then
         return 0;
     ]])], [
     VGCONF_ABI=N32
-    FLAG_M64="-march=mips64r2 -mabi=n32"
+    if test x$vg_cv_mips_r6 = xyes; then
+      FLAG_M64="-mabi=n32"
+    else
+      FLAG_M64="-march=mips64r2 -mabi=n32"
+    fi
     AC_MSG_RESULT([yes])
     ], [
     AC_MSG_RESULT([no])

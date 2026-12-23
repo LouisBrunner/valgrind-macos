@@ -1831,6 +1831,12 @@ Bool VG_(machine_get_hwcaps)( void )
      r = VG_(sigaction)(VKI_SIGILL, &tmp_sigill_act, NULL);
      vg_assert(r == 0);
 
+#if defined(VGP_arm64_darwin)
+     vai.arm64_emulate_el1_registers = False;
+     vai.arm64_dMinLine_lg2_szB = 6; /* 64-byte L1 data cache line on Apple Silicon */
+     vai.arm64_iMinLine_lg2_szB = VKI_MMU_I_CLINE;
+     vai.arm64_ctr_el0_allowed = False;
+#else
      /* Does reading ID_AA64ISAR0_EL1 register throw SIGILL on base v8.0? */
      if (VG_MINIMAL_SETJMP(env_unsup_insn)) {
      } else {
@@ -1855,6 +1861,7 @@ Bool VG_(machine_get_hwcaps)( void )
        vai.arm64_iMinLine_lg2_szB = ((ctr_el0 >>  0) & 0xF) + 2;
        vai.arm64_ctr_el0_allowed = True;
      }
+#endif
 
      VG_(convert_sigaction_fromK_to_toK)(&saved_sigill_act, &tmp_sigill_act);
      r = VG_(sigaction)(VKI_SIGILL, &tmp_sigill_act, NULL);

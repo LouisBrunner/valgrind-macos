@@ -1,0 +1,9 @@
+Conditional jump or move depends on uninitialised value(s)
+   at 0x........: main (partial_defined_arm64.c:32)
+
+Conditional jump or move depends on uninitialised value(s)
+   at 0x........: main (partial_defined_arm64.c:44)
+
+Conditional jump or move depends on uninitialised value(s)
+   at 0x........: main (partial_defined_arm64.c:56)
+

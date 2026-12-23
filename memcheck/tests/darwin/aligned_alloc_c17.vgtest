@@ -1,0 +1,2 @@
+prog: aligned_alloc_c17
+vgopts: -q --aligned-alloc-size=c17

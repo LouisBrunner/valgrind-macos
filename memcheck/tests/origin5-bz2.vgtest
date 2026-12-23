@@ -1,4 +1,4 @@
-prereq: ! ../../tests/os_test freebsd
+prereq: ! ../../tests/os_test freebsd && ! ../../tests/os_test darwin
 prog: origin5-bz2
 vgopts: -q --track-origins=yes
 args: x

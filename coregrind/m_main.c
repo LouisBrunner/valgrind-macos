@@ -199,8 +199,8 @@ static void usage_NORETURN ( int need_help )
 "                              code except that from file-backed mappings\n"
 "    --read-inline-info=yes|no read debug info about inlined function calls\n"
 "                              and use it to do better stack traces.\n"
-"                              [yes] on Linux/Android/Solaris for the tools\n"
-"                              Memcheck/Massif/Helgrind/DRD only.\n"
+"                              [yes] for the tools\n"
+"                              Memcheck/Massif/Helgrind/DRD/DHAT only.\n"
 "                              [no] for all other tools and platforms.\n"
 "    --read-var-info=yes|no    read debug info on stack and global variables\n"
 "                              and use it to print better error messages in\n"
@@ -1624,12 +1624,10 @@ Int valgrind_main ( Int argc, HChar **argv, HChar **envp )
                     "(early_) Process Valgrind's command line options\n");
    early_process_cmd_line_options(&need_help);
 
-   // BEGIN HACK
    // When changing the logic for the VG_(clo_read_inline_info) default,
    // the manual and --help output have to be changed accordingly.
    vg_assert(VG_(clo_toolname) != NULL);
    vg_assert(VG_(clo_read_inline_info) == False);
-#  if !defined(VGO_darwin)
    if (0 == VG_(strcmp)(VG_(clo_toolname), "memcheck")
        || 0 == VG_(strcmp)(VG_(clo_toolname), "helgrind")
        || 0 == VG_(strcmp)(VG_(clo_toolname), "drd")
@@ -1641,8 +1639,6 @@ Int valgrind_main ( Int argc, HChar **argv, HChar **envp )
          set here. */
       VG_(clo_read_inline_info) = True;
    }
-#  endif
-   // END HACK
 
    // Set default vex control params.
    LibVEX_default_VexControl(& VG_(clo_vex_control));

@@ -4,8 +4,7 @@
 
 int main(void)
 {
-   // @todo PJF this is a placeholder for 10.15 and later support
-#if !defined(VGO_darwin)
+#if (DARWIN_VERS >= DARWIN_10_15)
    char* p = NULL;
 
    // zero size
@@ -23,7 +22,6 @@ int main(void)
    // but for some reason it doesn't fail in arena_memalign
    // and I see
    // ==25899== Warning: set address range perms: large range [0x1000, 0x1000000001000) (defined)
-
 
 #if 0
    // too big

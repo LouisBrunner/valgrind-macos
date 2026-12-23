@@ -7,7 +7,7 @@
 
 <!DOCTYPE feature SYSTEM "gdb-target.dtd">
 <feature name="org.gnu.gdb.mips.cpu.valgrind.s1">
-  <reg name="r0s1" bitsize="64" regnum="0"/>
+  <reg name="r0s1" bitsize="64" regnum="73"/>
   <reg name="r1s1" bitsize="64"/>
   <reg name="r2s1" bitsize="64"/>
   <reg name="r3s1" bitsize="64"/>
@@ -40,7 +40,7 @@
   <reg name="r30s1" bitsize="64"/>
   <reg name="r31s1" bitsize="64"/>
 
-  <reg name="los1" bitsize="64" regnum="33"/>
-  <reg name="his1" bitsize="64" regnum="34"/>
-  <reg name="pcs1" bitsize="64" regnum="37"/>
+  <reg name="los1" bitsize="64" regnum="106"/>
+  <reg name="his1" bitsize="64" regnum="107"/>
+  <reg name="pcs1" bitsize="64" regnum="110"/>
 </feature>

@@ -307,3 +307,14 @@
    fun:_fwalk
    fun:exit
 }
+
+{
+   macOS1300:os_log-firehose-race
+   Helgrind:Race
+   ...
+   fun:voucher_activity_trace_v_2
+   fun:voucher_activity_trace_v
+   fun:_os_log_impl_flatten_and_send
+   fun:os_log_pack_send
+}
+

@@ -5,8 +5,16 @@
 #   ...
 # but on rhel 7.6 at least there is no ellipsis
 # To make life easier, filter all of them not just the first
+#
+# An older libstdc++ has an unversioned reference to pthread_create,
+# which ld.so binds to the oldest version.  Where glibc has
+# pthread_create@GLIBC_2.0, that version calls the default one, and the
+# wrapper intercepts both.  The thread then has two pthread_create@*
+# frames where it was created and two mythread_wrapper frames.  Merge
+# the repeated lines.
 
 ./filter_stderr "$@" |
 
-sed '/^   \.\.\./d'
-   
+sed '/^   \.\.\./d' |
+
+perl -ne 'print unless $_ eq $prev && /(pthread_create\@\*|mythread_wrapper) \(hg_intercepts\.c:/; $prev = $_'

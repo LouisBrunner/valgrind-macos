@@ -37,6 +37,7 @@ continue
 #
 # then SIGFPE is shown and passed:
 continue
+continue
 #
 # program will exit
 quit

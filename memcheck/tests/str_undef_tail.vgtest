@@ -1,0 +1,2 @@
+prog: str_undef_tail
+vgopts: -q

@@ -3264,6 +3264,30 @@ CFLAGS=$safe_CFLAGS
 AC_SUBST(FLAG_FNO_IPA_ICF)
 
 
+# GCC 15 vectorises loops with an early exit, such as those of the string
+# function replacements, at -O3.  The vector loads read past the terminating
+# NUL and Memcheck then complains about the undefined bytes there.
+# Nb: -fno-tree-vectorize would not do. Unlike this flag, it is overridden by
+# a -ftree-vectorize in the user's CFLAGS.
+AC_MSG_CHECKING([if gcc accepts -fno-tree-loop-vectorize])
+
+safe_CFLAGS=$CFLAGS
+CFLAGS="-fno-tree-loop-vectorize -Werror"
+
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[
+  return 0;
+]])], [
+FLAG_FNO_TREE_LOOP_VECTORIZE="-fno-tree-loop-vectorize"
+AC_MSG_RESULT([yes])
+], [
+FLAG_FNO_TREE_LOOP_VECTORIZE=""
+AC_MSG_RESULT([no])
+])
+CFLAGS=$safe_CFLAGS
+
+AC_SUBST(FLAG_FNO_TREE_LOOP_VECTORIZE)
+
+
 # Does this compiler support -fsanitize=undefined. This is true for
 # GCC 4.9 and newer. However, the undefined behaviour sanitiser in GCC 5.1
 # also checks for alignment violations on memory accesses which the valgrind

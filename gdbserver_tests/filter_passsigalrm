@@ -7,4 +7,8 @@ $dir/filter_gdb |
 # Filter the number of real-time signal SIGRTMIN which
 # varies across systems.
 
-sed 's/Program received signal SIG[0-9]*, Real-time event [0-9]*./Program received signal SIGxx, Real-time event xx./'
+sed 's/Program received signal SIG[0-9]*, Real-time event [0-9]*./Program received signal SIGxx, Real-time event xx./' |
+
+# No SIGRT on Darwin
+
+sed 's/Program received signal SIGUSR1, User defined signal 1/Program received signal SIGxx, Real-time event xx/'

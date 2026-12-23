@@ -1562,6 +1562,10 @@ UInt VG_(get_StackTrace_wrk) ( ThreadId tid_if_known,
 
       int seen_sp_adjust = 0;
       long frame_offset = 0;
+      /* Where the prologue saved $ra, relative to $sp on entry, and the
+         size of the store; 0 if it did not save $ra. */
+      long ra_slot = 0;
+      int ra_size = 0;
       PtrdiffT offset;
       const DiEpoch cur_ep = VG_(current_DiEpoch)();
       if (VG_(get_inst_offset_in_function)(cur_ep, uregs.pc, &offset)) {
@@ -1592,6 +1596,11 @@ UInt VG_(get_StackTrace_wrk) ( ThreadId tid_if_known,
                      epilogue is reached.  */
                break;
             seen_sp_adjust = 1;
+            } else if (seen_sp_adjust
+                       && (high_word == 0xafbf        /* sw $ra,i($sp) */
+                           || high_word == 0xffbf)) { /* sd $ra,i($sp) */
+               ra_slot = (Short)low_word - frame_offset;
+               ra_size = high_word == 0xafbf ? 4 : 8;
             }
          }
          if(debug)
@@ -1599,6 +1608,18 @@ UInt VG_(get_StackTrace_wrk) ( ThreadId tid_if_known,
       }
       if (seen_sp_adjust) {
          if (0 == uregs.pc || 1 == uregs.pc) break;
+         if (ra_size != 0) {
+            /* $ra may have been reused since the prologue saved it, and
+               after a CFI step it is not known at all, so use the saved
+               copy.  sd saves all 64 bits, which on n32 hold the address
+               sign-extended. */
+            Addr ra_addr = uregs.sp + frame_offset + ra_slot;
+            if (ra_addr < fp_min || ra_addr > fp_max - ra_size) break;
+            if (ra_size == 4)
+               uregs.ra = *(UInt *)ra_addr;
+            else
+               uregs.ra = (Addr)*(ULong *)ra_addr;
+         }
          if (uregs.pc == uregs.ra - 8) break;
          if (sps) {
             sps[i] = uregs.sp + frame_offset;

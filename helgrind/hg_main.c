@@ -186,6 +186,9 @@ static Thread* mk_Thread ( Thr* hbthr ) {
 #if defined(VGO_solaris)
    thread->bind_guard_flag = 0;
 #endif /* VGO_solaris */
+#if defined(VGO_darwin)
+   thread->cond_wait_mutex = 0;
+#endif
 
    admin_threads        = thread;
    return thread;
@@ -2196,6 +2199,11 @@ static void evh__HG_PTHREAD_MUTEX_LOCK_PRE ( ThreadId tid,
    thr = map_threads_maybe_lookup( tid );
    tl_assert(thr); /* cannot fail - Thread* must already exist */
 
+#if defined(VGO_darwin)
+   if (thr->cond_wait_mutex == (Addr)mutex)
+      return;
+#endif
+
    lk = map_locks_maybe_lookup( (Addr)mutex );
 
    if (lk && (lk->kind == LK_rdwr)) {
@@ -2234,6 +2242,10 @@ static void evh__HG_PTHREAD_MUTEX_LOCK_POST ( ThreadId tid, void* mutex )
 
    thr = map_threads_maybe_lookup( tid );
    tl_assert(thr); /* cannot fail - Thread* must already exist */
+#if defined(VGO_darwin)
+   if (thr->cond_wait_mutex == (Addr)mutex)
+      return;
+#endif
 
    evhH__post_thread_w_acquires_lock( 
       thr, 
@@ -2252,6 +2264,10 @@ static void evh__HG_PTHREAD_MUTEX_UNLOCK_PRE ( ThreadId tid, void* mutex )
 
    thr = map_threads_maybe_lookup( tid );
    tl_assert(thr); /* cannot fail - Thread* must already exist */
+#if defined(VGO_darwin)
+   if (thr->cond_wait_mutex == (Addr)mutex)
+      return;
+#endif
 
    evhH__pre_thread_releases_lock( thr, (Addr)mutex, False/*!isRDWR*/ );
 }
@@ -2265,6 +2281,10 @@ static void evh__HG_PTHREAD_MUTEX_UNLOCK_POST ( ThreadId tid, void* mutex )
                   (Int)tid, (void*)mutex );
    thr = map_threads_maybe_lookup( tid );
    tl_assert(thr); /* cannot fail - Thread* must already exist */
+#if defined(VGO_darwin)
+   if (thr->cond_wait_mutex == (Addr)mutex)
+      return;
+#endif
 
    // anything we should do here?
 }
@@ -2645,6 +2665,22 @@ static void evh__HG_PTHREAD_COND_WAIT_POST ( ThreadId tid,
 
    cvi->nWaiters--;
 }
+
+#if defined(VGO_darwin)
+/*
+ * Darwin libc internals will try to lock and unlock this mutex.
+ * We also do that, resulting in double locks and unlocks.
+ * So we stash away the cond var mutex for pthread cond wait
+ * functions and check it in mutex lock / unlock.
+ */
+static void evh__HG_PTHREAD_COND_WAIT_INNER ( ThreadId tid, void* mutex, Bool pre )
+{
+   Thread* thr = map_threads_maybe_lookup( tid );
+   tl_assert(thr);
+
+   thr->cond_wait_mutex = pre ? (Addr)mutex : 0;
+}
+#endif
 
 static void evh__HG_PTHREAD_COND_INIT_POST ( ThreadId tid,
                                              void* cond, void* cond_attr )
@@ -5606,6 +5642,12 @@ Bool hg_handle_client_request ( ThreadId tid, UWord* args, UWord* ret)
                                             (Bool)args[3] );
          HG_(thread_leave_synchr)(map_threads_maybe_lookup(tid));
          break;
+
+#if defined(VGO_darwin)
+      case _VG_USERREQ__HG_PTHREAD_COND_WAIT_INNER:
+         evh__HG_PTHREAD_COND_WAIT_INNER( tid, (void*)args[1], (Bool)args[2] );
+         break;
+#endif
 
       case _VG_USERREQ__HG_PTHREAD_RWLOCK_INIT_POST:
          evh__HG_PTHREAD_RWLOCK_INIT_POST( tid, (void*)args[1] );

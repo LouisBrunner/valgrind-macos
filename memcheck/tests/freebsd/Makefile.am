@@ -17,6 +17,7 @@ EXTRA_DIST = \
 	aio_read.vgtest aio_read.stdout.exp \
 	aio_read.in \
 	aligned_alloc.vgtest aligned_alloc.stderr.exp \
+	aligned_alloc_c17.vgtest \
 	aligned_alloc_xml.vgtest aligned_alloc_xml.stderr.exp \
 	aligned_allocs_supp.vgtest \
 	aligned_allocs_supp.stderr.exp \
@@ -152,7 +153,9 @@ EXTRA_DIST = \
 
 
 check_PROGRAMS = \
-	access aio aio_read aligned_alloc bug464476 bug470713 \
+	access aio aio_read aligned_alloc \
+	aligned_alloc_c17 \
+	bug464476 bug470713 \
 	bug483786 \
 	capsicum chflags \
 	chmod_chown clock_nanosleep1 clock_nanosleep2 \

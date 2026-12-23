@@ -8967,7 +8967,7 @@ IRSB* MC_(instrument) ( VgCallbackClosure* closure,
          and also on analysis of the block to be instrumented.  First, set
          up default values for detail levels.
 
-         On x86 and amd64, we'll routinely encounter code optimised by LLVM
+         On x86, amd64 and arm64, we'll routinely encounter code optimised by LLVM
          5 and above.  Enable accurate interpretation of the following.
          LLVM uses adds for some bitfield inserts, and we get a lot of false
          errors if the cheap interpretation is used, alas.  Could solve this
@@ -8998,8 +8998,11 @@ IRSB* MC_(instrument) ( VgCallbackClosure* closure,
       // Needed by (at least) set_AV_CR6() in the front end.
       mce.dlbo.dl_CmpEQ64_CmpNE64 = DLexpensive;
 #     elif defined(VGA_arm64)
+      mce.dlbo.dl_Add32           = DLexpensive;
       mce.dlbo.dl_CmpEQ32_CmpNE32 = DLexpensive;
       mce.dlbo.dl_CmpEQ64_CmpNE64 = DLexpensive;
+      // See the x86 note above (llvm/llvm-project#194147).
+      mce.dlbo.dl_CmpLTU_CmpLEU   = DLexpensive;
 #     elif defined(VGA_arm)
       mce.dlbo.dl_CmpEQ32_CmpNE32 = DLexpensive;
 #     endif

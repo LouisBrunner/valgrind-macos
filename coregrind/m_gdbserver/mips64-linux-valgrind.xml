@@ -11,14 +11,19 @@
   <xi:include href="mips64-cpu.xml"/>
   <xi:include href="mips64-cp0.xml"/>
   <xi:include href="mips64-fpu.xml"/>
+  <feature name="org.gnu.gdb.mips.linux">
+    <reg name="restart" bitsize="64" group="system"/>
+  </feature>
   <xi:include href="mips64-cpu-valgrind-s1.xml"/>
   <xi:include href="mips64-cp0-valgrind-s1.xml"/>
   <xi:include href="mips64-fpu-valgrind-s1.xml"/>
+  <feature name="org.gnu.gdb.mips.linux.valgrind.s1">
+    <reg name="restarts1" bitsize="64" group="system"/>
+  </feature>
   <xi:include href="mips64-cpu-valgrind-s2.xml"/>
   <xi:include href="mips64-cp0-valgrind-s2.xml"/>
   <xi:include href="mips64-fpu-valgrind-s2.xml"/>
-
-  <feature name="org.gnu.gdb.mips.linux">
-    <reg name="restart" bitsize="64" group="system"/>
+  <feature name="org.gnu.gdb.mips.linux.valgrind.s2">
+    <reg name="restarts2" bitsize="64" group="system"/>
   </feature>
 </target>

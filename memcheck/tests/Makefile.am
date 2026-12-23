@@ -108,6 +108,7 @@ noinst_HEADERS = leak.h
 
 EXTRA_DIST = \
 	accounting.stderr.exp accounting.vgtest \
+	accounting.stderr.exp-darwin \
 	addressable.stderr.exp addressable.stdout.exp addressable.vgtest \
 	atomic_incs.vgtest \
 	atomic_incs.stdout.exp-32bit atomic_incs.stdout.exp-64bit \
@@ -125,6 +126,7 @@ EXTRA_DIST = \
 	badpoll.stderr.exp badpoll.vgtest \
 	badrw.stderr.exp badrw.vgtest badrw.stderr.exp-s390x-mvc \
 	big_blocks_freed_list.stderr.exp big_blocks_freed_list.vgtest \
+	big_blocks_freed_list.stderr.exp-darwin \
 	brk2.stderr.exp brk2.vgtest \
 	buflen_check.stderr.exp buflen_check.vgtest \
 		buflen_check.stderr.exp-kfail \
@@ -213,6 +215,7 @@ EXTRA_DIST = \
 	big_debuginfo_symbol.vgtest \
 	describe-block.stderr.exp describe-block.vgtest \
 	descr_belowsp.vgtest descr_belowsp.stderr.exp \
+	descr_belowsp.stderr.exp-darwin \
 	doublefree.stderr.exp doublefree.vgtest \
 	dw4.vgtest dw4.stderr.exp dw4.stderr.exp-solaris \
 		dw4.stderr.exp-darwin \
@@ -261,9 +264,11 @@ EXTRA_DIST = \
 	leak-autofreepool-0.vgtest leak-autofreepool-0.stderr.exp \
 	leak-autofreepool-1.vgtest leak-autofreepool-1.stderr.exp \
 	leak-autofreepool-2.vgtest leak-autofreepool-2.stderr.exp \
+	leak-autofreepool-2.stderr.exp-darwin \
 	leak-autofreepool-4.vgtest leak-autofreepool-4.stderr.exp \
 	leak-autofreepool-5.vgtest leak-autofreepool-5.stderr.exp \
 	leak-autofreepool-6.vgtest leak-autofreepool-6.stderr.exp \
+	leak-autofreepool-6.stderr.exp-darwin \
 	leak-autofreepool-5.stderr.exp-freebsd \
 	leak-tree.vgtest leak-tree.stderr.exp \
 	leak-segv-jmp.vgtest leak-segv-jmp.stderr.exp \
@@ -413,6 +418,7 @@ EXTRA_DIST = \
 	stpncpy.vgtest stpncpy.stderr.exp \
 	strchr.stderr.exp strchr.stderr.exp2 strchr.stderr.exp3 strchr.vgtest \
 	str_tester.vgtest \
+	str_undef_tail.stderr.exp str_undef_tail.vgtest \
 	supp-dir.vgtest supp-dir.stderr.exp \
 	supp_unknown.stderr.exp supp_unknown.vgtest supp_unknown.supp \
 	supp_unknown.stderr.exp-kfail \
@@ -567,6 +573,7 @@ check_PROGRAMS = \
 	static_malloc sigkill \
 	strchr \
 	str_tester \
+	str_undef_tail \
 	supp_unknown supp1 supp2 suppfree \
 	test-plo \
 	trivialleak \
@@ -801,6 +808,7 @@ posix_memalign_CFLAGS	= ${AM_CFLAGS}
 endif
 
 memcmptest_CFLAGS	= $(AM_CFLAGS) -fno-builtin-memcmp
+str_undef_tail_CFLAGS	= $(AM_CFLAGS) -fno-builtin
 
 mismatches_SOURCES	= mismatches.cpp
 mismatches_CXXFLAGS	= $(AM_CXXFLAGS) @FLAG_W_NO_MISMATCHED_NEW_DELETE@

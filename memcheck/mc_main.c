@@ -6080,6 +6080,14 @@ Bool          MC_(clo_show_realloc_size_zero) = True;
 
 ExpensiveDefinednessChecks
               MC_(clo_expensive_definedness_checks) = EdcAUTO;
+#if defined(VGO_darwin)
+
+AlignedAllocSizeMultipleOfAlignment MC_(clo_aligned_alloc_size_multiple_of_alignment)
+   = AlignedAllocSizeMultipleOfAlignmentC11;
+#else
+AlignedAllocSizeMultipleOfAlignment MC_(clo_aligned_alloc_size_multiple_of_alignment)
+   = AlignedAllocSizeMultipleOfAlignmentC17;
+#endif
 
 Bool          MC_(clo_ignore_range_below_sp)               = False;
 UInt          MC_(clo_ignore_range_below_sp__first_offset) = 0;
@@ -6279,6 +6287,11 @@ static Bool mc_process_cmd_line_options(const HChar* arg)
    else if VG_XACT_CLO(arg, "--expensive-definedness-checks=yes",
                             MC_(clo_expensive_definedness_checks), EdcYES) {}
 
+   else if VG_XACT_CLO(arg, "--aligned-alloc-size=c11",
+                       MC_(clo_aligned_alloc_size_multiple_of_alignment), AlignedAllocSizeMultipleOfAlignmentC11) {}
+   else if VG_XACT_CLO(arg, "--aligned-alloc-size=c17",
+                       MC_(clo_aligned_alloc_size_multiple_of_alignment), AlignedAllocSizeMultipleOfAlignmentC17) {}
+
    else if VG_BOOL_CLO(arg, "--xtree-leak",
                        MC_(clo_xtree_leak)) {}
    else if VG_STR_CLO (arg, "--xtree-leak-file",
@@ -6336,6 +6349,8 @@ static void mc_print_usage(void)
 "        stack trace(s) to keep for malloc'd/free'd areas       [alloc-and-free]\n"
 "    --show-mismatched-frees=no|yes   show frees that don't match the allocator? [yes]\n"
 "    --show-realloc-size-zero=no|yes  show reallocs with a size of zero? [yes]\n"
+"    --aligned-alloc-size=c11|c17     check size is a multiple of alignment\n"
+"                                     [c17 (c11 on macOS)]\n"
    );
 }
 
@@ -7257,8 +7272,10 @@ static Bool mc_handle_client_request ( ThreadId tid, UWord* arg, UWord* ret )
          if ((aligned_alloc_info->orig_alignment & (aligned_alloc_info->orig_alignment - 1)) != 0) {
             MC_(record_bad_alignment) ( tid, aligned_alloc_info->orig_alignment , 0U, " (should be a power of 2)" );
          }
-         // size should be integral multiple of alignment
-         if (aligned_alloc_info->orig_alignment &&
+         // size should be integral multiple of alignment (C11)
+         // which was relaxed in C17
+         if (MC_(clo_aligned_alloc_size_multiple_of_alignment) == AlignedAllocSizeMultipleOfAlignmentC11 &&
+             aligned_alloc_info->orig_alignment &&
              aligned_alloc_info->size % aligned_alloc_info->orig_alignment != 0U) {
             MC_(record_bad_alignment) ( tid, aligned_alloc_info->orig_alignment , aligned_alloc_info->size, " (size should be a multiple of alignment)" );
          }

@@ -2671,7 +2671,7 @@ AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
 #endif
 ]])], [
 VGCONF_ABI=N32
-if test x$vg_cv_mips_r6 = xyes; then
+if test -n "$ARCH" -o x$vg_cv_mips_r6 = xyes; then
   FLAG_M64="-mabi=n32"
 else
   FLAG_M64="-march=mips64r2 -mabi=n32"
@@ -2722,7 +2722,7 @@ if test "$ARCH_MAX" = "mips64" -a "x$VGCONF_ABI" = "x"; then
         return 0;
     ]])], [
     VGCONF_ABI=N32
-    if test x$vg_cv_mips_r6 = xyes; then
+    if test -n "$ARCH" -o x$vg_cv_mips_r6 = xyes; then
       FLAG_M64="-mabi=n32"
     else
       FLAG_M64="-march=mips64r2 -mabi=n32"

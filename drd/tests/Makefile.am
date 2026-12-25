@@ -552,7 +552,7 @@ else
 dlopen_main_LDADD           = -ldl
 endif
 dlopen_lib_so_SOURCES       = dlopen_lib.c
-dlopen_lib_so_CFLAGS        = -fPIC
+dlopen_lib_so_CFLAGS        = $(AM_CFLAGS) -fPIC
 dlopen_lib_so_LDFLAGS       = -shared -fPIC
 monitor_example_SOURCES     = monitor_example.cpp
 new_delete_SOURCES          = new_delete.cpp

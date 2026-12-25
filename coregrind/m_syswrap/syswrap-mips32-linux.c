@@ -136,7 +136,8 @@ asm (
    int clone(int (*fn)(void *arg), void *child_stack, int flags, void *arg,
              void *parent_tidptr, void *tls, void *child_tidptr) 
 
-   Returns an Int encoded in the linux-mips way, not a SysRes.
+   Returns an Int, not a SysRes: the syscall result, or -errno if the
+   syscall failed (a3 != 0).
  */ 
 #define __NR_CLONE        VG_STRINGIFY(__NR_clone)
 #define __NR_EXIT         VG_STRINGIFY(__NR_exit)
@@ -176,6 +177,7 @@ asm (
 "   beqz    $2, .Lstart\n\t" 
 "   nop\n\t" 
 
+".Lreturn:\n\t"
 "   lw      $31, 0($sp)\n\t" 
 "   nop\n\t" 
 "   lw      $30, 12($sp)\n\t" 
@@ -186,8 +188,8 @@ asm (
 "   nop\n\t" 
 
 ".Lerror:\n\t" 
-"   li      $31, 5\n\t" 
-"   jr      $31\n\t" 
+"   subu    $2, $0, $2\n\t" /* return -errno */
+"   b       .Lreturn\n\t"
 "   nop\n\t" 
 
 ".Lstart:\n\t" 

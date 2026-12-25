@@ -540,20 +540,20 @@ extern ULong do_syscall_clone_arm_linux   ( Word (*fn)(void *),
                                             Int*  child_tid,
                                             Int*  parent_tid,
                                             void* tls_ptr );
-extern ULong do_syscall_clone_mips64_linux ( Word (*fn) (void *),  /* a0 - 4 */
-                                             void* stack,          /* a1 - 5 */
-                                             Int   flags,          /* a2 - 6 */
-                                             void* arg,            /* a3 - 7 */
-                                             Int*  parent_tid,     /* a4 - 8 */
-                                             void* tls_ptr,        /* a5 - 9 */
-                                             Int*  child_tid );    /* a6 - 10 */
-extern UInt do_syscall_clone_mips_linux ( Word (*fn) (void *), //a0     0    32
-                                          void* stack,         //a1     4    36
-                                          Int   flags,         //a2     8    40
-                                          void* arg,           //a3     12   44
-                                          Int*  child_tid,     //stack  16   48
-                                          Int*  parent_tid,    //stack  20   52
-                                          void* tls_ptr);      //stack  24   56
+extern Long do_syscall_clone_mips64_linux ( Word (*fn) (void *),  /* a0 - 4 */
+                                            void* stack,          /* a1 - 5 */
+                                            Int   flags,          /* a2 - 6 */
+                                            void* arg,            /* a3 - 7 */
+                                            Int*  parent_tid,     /* a4 - 8 */
+                                            void* tls_ptr,        /* a5 - 9 */
+                                            Int*  child_tid );    /* a6 - 10 */
+extern Int do_syscall_clone_mips_linux ( Word (*fn) (void *), //a0     0    32
+                                         void* stack,         //a1     4    36
+                                         Int   flags,         //a2     8    40
+                                         void* arg,           //a3     12   44
+                                         Int*  child_tid,     //stack  16   48
+                                         Int*  parent_tid,    //stack  20   52
+                                         void* tls_ptr);      //stack  24   56
 extern UInt do_syscall_clone_riscv64_linux ( Word (*fn) (void *),
                                              void* stack,
                                              Int   flags,

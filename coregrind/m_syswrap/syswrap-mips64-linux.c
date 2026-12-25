@@ -128,7 +128,10 @@ asm (
       void*  child_stack  in a1 = 5 
       pid_t* parent_tid   in a2 = 6
       void*  tls_ptr      in a3 = 7 
-      pid_t* child_tid    in a4 = 8 */
+      pid_t* child_tid    in a4 = 8
+
+   Returns a Long, not a SysRes: the syscall result, or -errno if the
+   syscall failed (a3 != 0). */
 
 #define __NR_CLONE        VG_STRINGIFY(__NR_clone)
 #define __NR_EXIT         VG_STRINGIFY(__NR_exit)
@@ -161,7 +164,7 @@ asm(
 "   syscall\n"
 
 /* 3. See if we are a child, call fn and after that exit */
-"   bnez $7, p_or_error\n"
+"   bnez $7, error\n"
 "   nop\n"
 
 "   bnez $2, p_or_error\n"
@@ -175,7 +178,10 @@ asm(
 "   li $2, " __NR_EXIT "\n\t"  /* NR_exit */
 "   syscall\n\t"
 "   nop\n\t"
-/* 4. If we are parent or error, just return to caller */
+/* 4. If the syscall failed, return -errno */
+"   error:\n"
+"   dsubu $2, $0, $2\n"
+/* 5. If we are parent or error, just return to caller */
 "   p_or_error:\n"
 "   ld $31, 0($29)\n"
 "   ld $30, 8($29)\n"

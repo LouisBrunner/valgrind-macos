@@ -510,23 +510,23 @@ static SysRes clone_new_thread ( Word (*fn)(void *),
        child_tidptr, parent_tidptr, NULL);
    res = VG_(mk_SysRes_arm_linux)( r0 );
 #elif defined(VGP_mips64_linux)
-   UInt ret = 0;
+   Long ret;
    ctst->arch.vex.guest_r2 = 0;
    ctst->arch.vex.guest_r7 = 0;
    ret = do_syscall_clone_mips64_linux
       (ML_(start_thread_NORETURN), stack, flags, ctst,
        parent_tidptr, NULL, child_tidptr);
-   res = VG_(mk_SysRes_mips64_linux)( /* val */ ret, 0, /* errflag */ 0);
+   res = VG_(mk_SysRes_mips64_linux)( /* val */ ret < 0 ? -ret : ret, 0,
+                                      /* errflag */ ret < 0 );
 #elif defined(VGP_mips32_linux)
-   UInt ret = 0;
+   Int ret;
    ctst->arch.vex.guest_r2 = 0;
    ctst->arch.vex.guest_r7 = 0;
    ret = do_syscall_clone_mips_linux
       (ML_(start_thread_NORETURN), stack, flags, ctst,
        child_tidptr, parent_tidptr, NULL);
-   /* High half word64 is syscall return value.  Low half is
-      the entire CR, from which we need to extract CR0.SO. */ 
-   res = VG_ (mk_SysRes_mips32_linux) (/*val */ ret, 0, /*errflag */ 0);
+   res = VG_(mk_SysRes_mips32_linux)( /* val */ ret < 0 ? -ret : ret, 0,
+                                      /* errflag */ ret < 0 );
 #elif defined(VGP_riscv64_linux)
    ULong a0;
    ctst->arch.vex.guest_x10 = 0;

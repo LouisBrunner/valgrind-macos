@@ -361,14 +361,15 @@ bnvc :: e, RSval: fff, RTval: dd
 bnvc :: f, RSval: ffffffff, RTval: 5
 bnvc :: 10, RSval: ffffffff, RTval: ffffffff
 jialc
-jialc:: 1, RSval: 0, $t1 == $ra: 1
-jialc:: 4, RSval: 4, $t1 == $ra: 1
-jialc:: 1, RSval: 8, $t1 == $ra: 1
-jialc:: 1, RSval: 10, $t1 == $ra: 0
-jialc:: 0, RSval: 20, $t1 == $ra: 0
+jialc:: 11, RSval: 0, $t1 == $ra: 1
+jialc:: 14, RSval: 4, $t1 == $ra: 1
+jialc:: 17, RSval: 8, $t1 == $ra: 1
+jialc:: 1d, RSval: 10, $t1 == $ra: 1
+jialc:: 29, RSval: 20, $t1 == $ra: 1
 jic
-jic:: 1, RSval: 0, $t1 == $ra: 0
-jic:: 4, RSval: 4, $t1 == $ra: 0
-jic:: 1, RSval: 8, $t1 == $ra: 0
-jic:: 1, RSval: 10, $t1 == $ra: 0
-jic:: 0, RSval: 20, $t1 == $ra: 0
+jic:: 11, RSval: 0, $t1 == $ra: 0
+jic:: 14, RSval: 4, $t1 == $ra: 0
+jic:: 17, RSval: 8, $t1 == $ra: 0
+jic:: 1d, RSval: 10, $t1 == $ra: 0
+jic:: 29, RSval: 20, $t1 == $ra: 0
+jic:: 41, RSval: 40, $t1 == $ra: 0

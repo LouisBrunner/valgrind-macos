@@ -1,7 +1,9 @@
 #include <stdio.h>
 
 
-
+/* $ra must hold the address of the instruction under test.  Use bal, not
+   jal: in o32 PIC code, jal is a macro that adds a $gp reload after the
+   delay slot. */
 #define TESTINST1(instruction, RSval, RD)                      \
 {                                                              \
    unsigned int out;                                           \
@@ -9,7 +11,7 @@
    __asm__ volatile(                                           \
       ".set push \n\t"                                         \
       ".set noreorder \n\t"                                    \
-      "jal end"instruction#RSval "\n\t"                        \
+      "bal end"instruction#RSval "\n\t"                        \
       "nop \n\t"                                               \
       "end"instruction#RSval ": \n\t"                          \
       instruction " $" #RD ", " #RSval " \n\t"                 \
@@ -31,7 +33,7 @@
    __asm__ volatile(                                           \
       ".set push \n\t"                                         \
       ".set noreorder \n\t"                                    \
-      "jal end"instruction#RSval "\n\t"                        \
+      "bal end"instruction#RSval "\n\t"                        \
       "nop \n\t"                                               \
       "end"instruction#RSval ": \n\t"                          \
       instruction " $" #RD ", " #RSval " \n\t"                 \
@@ -43,7 +45,7 @@
       : #RD, "ra", "cc", "memory"                              \
         );                                                     \
         printf(instruction" :: out - ra %x, RSval 0x%08x\n",   \
-         out - (out1 & ~0xffffffff), RSval);                   \
+         out - (out1 & ~0xffff), RSval);                       \
 }
 
 #define TESTINST3(instruction, RSval, RD)                      \

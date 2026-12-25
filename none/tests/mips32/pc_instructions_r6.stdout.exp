@@ -9,14 +9,14 @@ addiupc :: out - ra 1000, RSval 0x00001000
 addiupc :: out - ra 4000, RSval 0x00004000
 
 aluipc
-aluipc :: out - ra 400000, RSval 0x00000000
-aluipc :: out - ra 440000, RSval 0x00000004
-aluipc :: out - ra 500000, RSval 0x00000010
-aluipc :: out - ra 800000, RSval 0x00000040
-aluipc :: out - ra 1400000, RSval 0x00000100
-aluipc :: out - ra 4400000, RSval 0x00000400
-aluipc :: out - ra 10400000, RSval 0x00001000
-aluipc :: out - ra 40400000, RSval 0x00004000
+aluipc :: out - ra 0, RSval 0x00000000
+aluipc :: out - ra 40000, RSval 0x00000004
+aluipc :: out - ra 100000, RSval 0x00000010
+aluipc :: out - ra 400000, RSval 0x00000040
+aluipc :: out - ra 1000000, RSval 0x00000100
+aluipc :: out - ra 4000000, RSval 0x00000400
+aluipc :: out - ra 10000000, RSval 0x00001000
+aluipc :: out - ra 40000000, RSval 0x00004000
 
 auipc
 auipc :: out - ra 0, RSval 0x00000000

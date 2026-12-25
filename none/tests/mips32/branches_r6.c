@@ -115,6 +115,9 @@
         out, RSval, RTval); \
 }
 
+/* The jump lands RSval bytes past r_end.  r_end is followed by one addiu
+   per word up to the largest RSval (64), so the jump stays inside the asm
+   and the number of addius executed shows where it landed. */
 #define TESTINST3ja(instruction, RSval, RD) \
 { \
    unsigned int out = 0; \
@@ -129,7 +132,9 @@
       "addiu $" #RD ", $" #RD", 100\n\t" \
       "nop \n\t" \
       "r_end"instruction#RSval":\n\t" \
+      ".rept 17\n\t" \
       "addiu $" #RD ", $" #RD", 1\n\t" \
+      ".endr\n\t" \
       "move %0, $" #RD "\n\t" \
       "move %1, $t1 \n\t" \
       "move %2, $ra \n\t" \

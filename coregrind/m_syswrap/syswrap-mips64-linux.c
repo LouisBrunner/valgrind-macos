@@ -130,8 +130,8 @@ asm (
       void*  tls_ptr      in a3 = 7 
       pid_t* child_tid    in a4 = 8 */
 
-#define __NR_CLONE        __NR_clone
-#define __NR_EXIT         __NR_exit
+#define __NR_CLONE        VG_STRINGIFY(__NR_clone)
+#define __NR_EXIT         VG_STRINGIFY(__NR_exit)
 
 // See priv_syswrap-linux.h for arg profile.
 asm(
@@ -157,7 +157,7 @@ asm(
 "   move $8, $a6\n"  /* child */
 
 /* 2. do a syscall to clone */
-"   li  $2, 5055\n"  /* syscall num for clone */
+"   li  $2, " __NR_CLONE "\n"  /* syscall num for clone */
 "   syscall\n"
 
 /* 3. See if we are a child, call fn and after that exit */
@@ -172,7 +172,7 @@ asm(
 "   ld $4,8($29)\n"
 
 "   move $4, $2\n\t"  /* retval from fn is in $v0 */
-"   li $2, 5058\n\t"  /* NR_exit */
+"   li $2, " __NR_EXIT "\n\t"  /* NR_exit */
 "   syscall\n\t"
 "   nop\n\t"
 /* 4. If we are parent or error, just return to caller */

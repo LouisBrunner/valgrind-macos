@@ -83,9 +83,12 @@ int main() {
       l = 0xAAAAAAAABBBBBBBB;
 
       __asm__ volatile (
+         ".set push        \n\t"
+         ".set oddspreg    \n\t"
          "ldc1 $f0, 0(%1)  \n\t"
          "mtc1 %0, $f1     \n\t"
          "sdc1 $f0, 0(%1)  \n\t"
+         ".set pop         \n\t"
          : : "r" (w), "r" (&l) : "memory", "$f0", "$f1"
       );
 
@@ -98,8 +101,11 @@ int main() {
       l = 0x12345678AAAAAAAA;
 
       __asm__ volatile (
+         ".set push        \n\t"
+         ".set oddspreg    \n\t"
          "ldc1 $f0, 0(%1)  \n\t"
          "mfc1 %0, $f1     \n\t"
+         ".set pop         \n\t"
          : "+r" (w) : "r" (&l) : "$f0", "$f1"
       );
 

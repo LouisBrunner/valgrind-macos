@@ -18,7 +18,10 @@ const double a[] = { 0.5, 0.0, 0.8, 0.10, 0.128, 5.0, 8.15, 9.456 };
 {                                                        \
    unsigned int result;                                  \
    __asm__ volatile (                                    \
+   ".set push"                                 "\n\t"    \
    ".set noreorder"                            "\n\t"    \
+   ".set fp=64"                                "\n\t"    \
+   ".set oddspreg"                             "\n\t"    \
    "l.d $"#FD", %1"                            "\n\t"    \
    "l.d $"#FS", %2"                            "\n\t"    \
    "move $v0, $0"                              "\n\t"    \
@@ -35,6 +38,7 @@ const double a[] = { 0.5, 0.0, 0.8, 0.10, 0.128, 5.0, 8.15, 9.456 };
    "addiu $v0, 1"                              "\n\t"    \
    "r_end"instruction#LID ":"                  "\n\t"    \
    "move %0, $v0"                              "\n\t"    \
+   ".set pop"                                  "\n\t"    \
    : "=&r"(result)                                       \
    : "m" (FDval), "m" (condition), "r" (LID)             \
    : #FD, #FS, "$v0", "memory"                           \

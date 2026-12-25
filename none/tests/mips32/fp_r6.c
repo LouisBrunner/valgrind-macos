@@ -74,17 +74,25 @@ unsigned long long dbl[] = {
 
 
 
+/* The tests below use the odd FPRs too, as singles and as doubles.  R6
+   always allows that (FR=1), but for an FPXX compiler the assembler
+   accepts only the even FPRs unless told otherwise. */
+#define FR1_BEGIN ".set push\n\t.set fp=64\n\t.set oddspreg\n\t"
+#define FR1_END   ".set pop\n\t"
+
 #define TEST1_S(instruction, FD, FS, FT, FSval, FTval) \
 { \
    float out; \
    int fpcsr = 0xC0000;\
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.s $"#FS", %2\n\t"   \
    "l.s $"#FT", %3 \n\t"   \
    "ctc1 %1, $31 \n\t"\
    instruction" $"#FD", $"#FS", $"#FT "\n\t" \
    "cfc1 %1, $31 \n\t"\
    "s.s $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "r" (fpcsr), "m" (FSval), "m" (FTval) \
    : #FD, #FS, #FT,"memory" \
@@ -97,12 +105,14 @@ unsigned long long dbl[] = {
    double out; \
    int fpcsr = 0xC0000;\
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.d $"#FS", %2\n\t"   \
    "l.d $"#FT", %3 \n\t"   \
    "ctc1 %1, $31 \n\t"\
    instruction" $"#FD", $"#FS", $"#FT "\n\t" \
    "cfc1 %1, $31 \n\t"\
    "s.d $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "r" (fpcsr), "m" (FSval), "m" (FTval) \
    : #FD, #FS, #FT,"memory" \
@@ -115,6 +125,7 @@ unsigned long long dbl[] = {
    float out; \
    int fpcsr = 0xC0000 | rm;\
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.s $"#FS", %1 \n\t"   \
    "l.s $"#FT", %2 \n\t"   \
    "l.s $"#FD", %3 \n\t" \
@@ -122,6 +133,7 @@ unsigned long long dbl[] = {
    instruction" $"#FD", $"#FS", $"#FT "\n\t" \
    "cfc1 %4, $31 \n\t"\
    "s.s $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "m" (FSval), "m" (FTval), "m" (FDval), "r" (fpcsr) \
    : #FD, #FS, #FT,"memory" \
@@ -134,6 +146,7 @@ unsigned long long dbl[] = {
    double out; \
    int fpcsr = 0xC0000 | rm;\
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.d $"#FS", %1 \n\t"   \
    "l.d $"#FT", %2 \n\t"   \
    "l.d $"#FD", %3 \n\t" \
@@ -141,6 +154,7 @@ unsigned long long dbl[] = {
    instruction" $"#FD", $"#FS", $"#FT "\n\t" \
    "cfc1 %4, $31 \n\t"\
    "s.d $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "m" (FSval), "m" (FTval), "m" (FDval), "r" (fpcsr) \
    : #FD, #FS, #FT,"memory" \
@@ -152,11 +166,13 @@ unsigned long long dbl[] = {
 { \
    float out; \
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.s $"#FS", %1 \n\t"   \
    "l.s $"#FT", %2 \n\t"   \
    "l.s $"#FD", %3 \n\t" \
    instruction" $"#FD", $"#FS", $"#FT"\n\t" \
    "s.s $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "m" (FSval), "m" (FTval), "m" (FDval) \
    : #FD, #FS, #FT,"memory" \
@@ -168,11 +184,13 @@ unsigned long long dbl[] = {
 { \
    double out; \
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.d $"#FS", %1 \n\t"   \
    "l.d $"#FT", %2 \n\t"   \
    "l.d $"#FD", %3 \n\t" \
    instruction" $"#FD", $"#FS", $"#FT"\n\t" \
    "s.d $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "m" (FSval), "m" (FTval), "m" (FDval) \
    : #FD, #FS, #FT,"memory" \
@@ -185,11 +203,13 @@ unsigned long long dbl[] = {
 { \
    float out; \
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.s $"#FS", %1 \n\t"   \
    "l.s $"#FT", %2 \n\t"   \
    "l.s $"#FD", %3 \n\t" \
    instruction" $"#FD", $"#FS", $"#FT"\n\t" \
    "s.s $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "m" (FSval), "m" (FTval), "m" (FDval) \
    : #FD, #FS, #FT,"memory" \
@@ -201,11 +221,13 @@ unsigned long long dbl[] = {
 { \
    double out; \
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.d $"#FS", %1 \n\t"   \
    "l.d $"#FT", %2 \n\t"   \
    "l.d $"#FD", %3 \n\t" \
    instruction" $"#FD", $"#FS", $"#FT"\n\t" \
    "s.d $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "m" (FSval), "m" (FTval), "m" (FDval) \
    : #FD, #FS, #FT,"memory" \
@@ -219,11 +241,13 @@ unsigned long long dbl[] = {
    float out; \
    int fpcsr = 0xC0000 | rm;\
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.s $"#FS", %1 \n\t"   \
    "ctc1 %2, $31 \n\t"\
    instruction" $"#FD", $"#FS "\n\t"  \
    "cfc1 %2, $31 \n\t"\
    "s.s $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "m" (FSval), "r" (fpcsr)\
    : #FD, #FS, "memory" \
@@ -236,11 +260,13 @@ unsigned long long dbl[] = {
    double out; \
    int fpcsr = 0xC0000 | rm;\
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.d $"#FS", %1 \n\t"   \
    "ctc1 %2, $31 \n\t"\
    instruction" $"#FD", $"#FS "\n\t"  \
    "cfc1 %2, $31 \n\t"\
    "s.d $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "m" (FSval), "r" (fpcsr) \
    : #FD, #FS, "memory" \
@@ -253,9 +279,11 @@ unsigned long long dbl[] = {
 { \
    unsigned out; \
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.s $"#FS", %1 \n\t"   \
    instruction" $"#FD", $"#FS "\n\t"  \
    "s.s $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "m" (FSval)\
    : #FD, #FS, "memory" \
@@ -267,9 +295,11 @@ unsigned long long dbl[] = {
 { \
    unsigned long long out; \
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.d $"#FS", %1 \n\t"   \
    instruction" $"#FD", $"#FS "\n\t"  \
    "s.d $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "m" (FSval)\
    : #FD, #FS, "memory" \
@@ -283,12 +313,14 @@ unsigned long long dbl[] = {
    unsigned out; \
    int fpcsr = 0xC0000;\
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.s $"#FS", %2\n\t"   \
    "l.s $"#FT", %3 \n\t"   \
    "ctc1 %1, $31 \n\t"\
    instruction" $"#FD", $"#FS", $"#FT "\n\t" \
    "cfc1 %1, $31 \n\t"\
    "s.s $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "r" (fpcsr), "m" (FSval), "m" (FTval) \
    : #FD, #FS, #FT,"memory" \
@@ -302,12 +334,14 @@ unsigned long long dbl[] = {
    unsigned long long out; \
    int fpcsr = 0xC0000;\
    __asm__ volatile( \
+   FR1_BEGIN \
    "l.d $"#FS", %2\n\t"   \
    "l.d $"#FT", %3 \n\t"   \
    "ctc1 %1, $31 \n\t"\
    instruction" $"#FD", $"#FS", $"#FT "\n\t" \
    "cfc1 %1, $31 \n\t"\
    "s.d $"#FD", %0 \n\t" \
+   FR1_END \
    : "=&m"(out) \
    : "r" (fpcsr), "m" (FSval), "m" (FTval) \
    : #FD, #FS, #FT,"memory" \

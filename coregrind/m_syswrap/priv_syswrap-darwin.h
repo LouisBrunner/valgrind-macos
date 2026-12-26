@@ -804,6 +804,9 @@ DECL_TEMPLATE(darwin, mach_generate_activity_id);
 
 DECL_TEMPLATE(darwin, mach_timebase_info);
 DECL_TEMPLATE(darwin, mach_wait_until);
+#if DARWIN_VERS >= DARWIN_27_00
+DECL_TEMPLATE(darwin, mach_vm_reclaim_update_kernel_accounting_trap);
+#endif
 DECL_TEMPLATE(darwin, mk_timer_create);
 DECL_TEMPLATE(darwin, mk_timer_destroy);
 DECL_TEMPLATE(darwin, mk_timer_arm);

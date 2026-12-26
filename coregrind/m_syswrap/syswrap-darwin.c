@@ -9792,6 +9792,39 @@ POST(mach_timebase_info)
 }
 
 
+#if DARWIN_VERS >= DARWIN_27_00
+/* Used by the allocator of libsystem_malloc (xzone) to report freed memory. */
+PRE(mach_vm_reclaim_update_kernel_accounting_trap)
+{
+   PRINT("mach_vm_reclaim_update_kernel_accounting_trap(%s, %#lx, %#lx)",
+         name_for_port(ARG1), ARG2, ARG3);
+   PRE_REG_READ3(long, "mach_vm_reclaim_update_kernel_accounting_trap",
+                 mach_port_name_t,"target_tport",
+                 uint64_t *,"bytes_reclaimed", uint64_t *,"next_deadline");
+   if (ARG2)
+      PRE_MEM_WRITE("mach_vm_reclaim_update_kernel_accounting_trap(bytes_reclaimed)",
+                    ARG2, sizeof(ULong));
+   if (ARG3)
+      PRE_MEM_WRITE("mach_vm_reclaim_update_kernel_accounting_trap(next_deadline)",
+                    ARG3, sizeof(ULong));
+}
+
+POST(mach_vm_reclaim_update_kernel_accounting_trap)
+{
+   if (RES != 0)
+      return;
+   if (ARG3)
+      POST_MEM_WRITE(ARG3, sizeof(ULong));
+   if (ARG2) {
+      POST_MEM_WRITE(ARG2, sizeof(ULong));
+      // the kernel may have unmapped the reclaimed memory
+      if (*(ULong*)ARG2 != 0)
+         ML_(sync_mappings)("after", "mach_vm_reclaim_update_kernel_accounting_trap", 0);
+   }
+}
+#endif /* DARWIN_VERS >= DARWIN_27_00 */
+
+
 PRE(mach_wait_until)
 {
 #if VG_WORDSIZE == 8
@@ -12004,7 +12037,8 @@ PRE(mk_timer_arm_leeway) // FIXME: technically introduced in 10.12.4 (Darwin 16.
 
 /*
      _____ : unsupported by the kernel (sys_ni_syscall) (UNIX-style only)
-             unfortunately misused for Mach too, causing assertion failures
+             also used for Mach (KERN_NOT_SUPPORTED on arm64, assertion
+             failures on the other platforms)
   // _____ : unimplemented in valgrind
      GEN   : handlers are in syswrap-generic.c
      MAC   : handlers are in this file
@@ -12775,7 +12809,11 @@ const SyscallTableEntry ML_(mach_trap_table)[] = {
    MACX_(__NR_swtch, swtch),   // -60
    MACX_(__NR_syscall_thread_switch, syscall_thread_switch), 
 // _____(__NR_clock_sleep_trap), 
-   _____(VG_DARWIN_SYSCALL_CONSTRUCT_MACH(63)), 
+#if DARWIN_VERS >= DARWIN_27_00
+   MACXY(__NR_mach_vm_reclaim_update_kernel_accounting_trap, mach_vm_reclaim_update_kernel_accounting_trap),
+#else
+   _____(VG_DARWIN_SYSCALL_CONSTRUCT_MACH(63)),
+#endif
    _____(VG_DARWIN_SYSCALL_CONSTRUCT_MACH(64)), 
    _____(VG_DARWIN_SYSCALL_CONSTRUCT_MACH(65)), 
    _____(VG_DARWIN_SYSCALL_CONSTRUCT_MACH(66)), 

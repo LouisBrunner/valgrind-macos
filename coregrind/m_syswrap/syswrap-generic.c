@@ -2951,6 +2951,16 @@ PRE(sys_ni_syscall)
       VG_SYSNUM_STRING(SYSNO));
    PRE_REG_READ0(long, "ni_syscall");
    SET_STATUS_Failure( VKI_ENOSYS );
+#  if defined(VGP_arm64_darwin)
+   /* A Mach trap returns a kern_return_t and has no error flag: a UNIX style
+      error would make the check in VG_(client_syscall) fail. */
+   if (VG_DARWIN_SYSNO_CLASS(SYSNO) == VG_DARWIN_SYSCALL_CLASS_MACH) {
+      if (VG_(clo_verbosity) > 0)
+         VG_(dmsg)("WARNING: unhandled Mach trap: %s\n", VG_SYSNUM_STRING(SYSNO));
+      status->sres = VG_(mk_SysRes_arm64_darwin)(VG_DARWIN_SYSCALL_CLASS_MACH, False,
+                                                 0, 46 /* KERN_NOT_SUPPORTED */);
+   }
+#  endif
 }
 
 PRE(sys_iopl)

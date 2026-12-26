@@ -5513,8 +5513,8 @@ struct vki_timespec64 {
 };
 
 struct vki_itimerspec64 {
-   struct vki_timespec it_interval;
-   struct vki_timespec it_value;
+   struct vki_timespec64 it_interval;
+   struct vki_timespec64 it_value;
 };
 
 /* From include/linux/openat2.h */

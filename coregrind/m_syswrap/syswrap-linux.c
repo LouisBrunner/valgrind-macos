@@ -3343,8 +3343,7 @@ PRE(sys_timer_settime64)
                  vki_timer_t, timerid, int, flags,
                  const struct vki_itimerspec64 *, value,
                  struct vki_itimerspec64 *, ovalue);
-   PRE_MEM_READ( "timer_settime64(value)", ARG3,
-                  sizeof(struct vki_itimerspec64) );
+   pre_read_itimerspec64 (tid, "timer_settime64(value)", ARG3);
    if (ARG4 != 0)
        PRE_MEM_WRITE( "timer_settime64(ovalue)", ARG4,
                       sizeof(struct vki_itimerspec64) );

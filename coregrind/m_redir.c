@@ -1677,7 +1677,9 @@ void VG_(redir_initialise) ( void )
 
 #  elif defined(VGP_mips32_linux)
    if (0==VG_(strcmp)("Memcheck", VG_(details).name)) {
-      /* this is mandatory - can't sanely continue without it */
+      /* this is mandatory - can't sanely continue without it.  NaN2008
+         binaries, which include all R6 ones, use ld-linux-mipsn8.so.1
+         instead of ld.so.1. */
       add_hardwired_spec(
          "ld.so.1", "strlen",
          (Addr)&VG_(mips32_linux_REDIR_FOR_strlen),
@@ -1688,11 +1690,23 @@ void VG_(redir_initialise) ( void )
          (Addr)&VG_(mips32_linux_REDIR_FOR_index),
          complain_about_stripped_glibc_ldso
       );
+      add_hardwired_spec(
+         "ld-linux-mipsn8.so.1", "strlen",
+         (Addr)&VG_(mips32_linux_REDIR_FOR_strlen),
+         complain_about_stripped_glibc_ldso
+      );
+      add_hardwired_spec(
+         "ld-linux-mipsn8.so.1", "index",
+         (Addr)&VG_(mips32_linux_REDIR_FOR_index),
+         complain_about_stripped_glibc_ldso
+      );
    }
 
 #  elif defined(VGP_mips64_linux)
    if (0==VG_(strcmp)("Memcheck", VG_(details).name)) {
-      /* this is mandatory - can't sanely continue without it */
+      /* this is mandatory - can't sanely continue without it.  NaN2008
+         binaries, which include all R6 ones, use ld-linux-mipsn8.so.1
+         instead of ld.so.1. */
       add_hardwired_spec(
          "ld.so.1", "strlen",
          (Addr)&VG_(mips64_linux_REDIR_FOR_strlen),
@@ -1703,7 +1717,6 @@ void VG_(redir_initialise) ( void )
          (Addr)&VG_(mips64_linux_REDIR_FOR_index),
          complain_about_stripped_glibc_ldso
       );
-#     if defined(VGABI_64)
       add_hardwired_spec(
          "ld-linux-mipsn8.so.1", "strlen",
          (Addr)&VG_(mips64_linux_REDIR_FOR_strlen),
@@ -1714,13 +1727,18 @@ void VG_(redir_initialise) ( void )
          (Addr)&VG_(mips64_linux_REDIR_FOR_index),
          complain_about_stripped_glibc_ldso
       );
-#     elif defined(VGABI_N32)
+#     if defined(VGABI_N32)
       add_hardwired_spec(
          "ld.so.1", "strchr",
          (Addr)&VG_(mips64_linux_REDIR_FOR_index),
          complain_about_stripped_glibc_ldso
       );
-#     else
+      add_hardwired_spec(
+         "ld-linux-mipsn8.so.1", "strchr",
+         (Addr)&VG_(mips64_linux_REDIR_FOR_index),
+         complain_about_stripped_glibc_ldso
+      );
+#     elif !defined(VGABI_64)
 #     error unknown mips64 ABI
 #     endif
    }

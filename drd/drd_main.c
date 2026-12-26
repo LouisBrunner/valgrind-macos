@@ -684,14 +684,19 @@ static void drd_thread_finished(ThreadId vg_tid)
 {
    DrdThreadId drd_tid;
 
-   /*
-    * Ignore if invoked because thread creation failed. See e.g.
-    * coregrind/m_syswrap/syswrap-amd64-linux.c
-    */
-   if (VG_(get_running_tid)() != vg_tid)
-      return;
-
    drd_tid = DRD_(VgThreadIdToDrdThreadId)(vg_tid);
+
+   /*
+    * Invoked from the creator if thread creation failed, see e.g. do_clone()
+    * in coregrind/m_syswrap/syswrap-linux.c. Undo drd_pre_thread_create(),
+    * if it was called, so that vg_tid can be reused.
+    */
+   if (VG_(get_running_tid)() != vg_tid) {
+      if (drd_tid != DRD_INVALID_THREADID)
+         DRD_(thread_delete)(drd_tid, False);
+      return;
+   }
+
    tl_assert(drd_tid != DRD_INVALID_THREADID);
    if (DRD_(thread_get_trace_fork_join)())
    {

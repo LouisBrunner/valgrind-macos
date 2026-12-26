@@ -86,6 +86,7 @@ version 13 Sonoma (amd64 only).
 530887  Helgrind: refactor handling of nested pthread calls
 530903  Darwin: missing check for '/' in clientname in launcher
         select_arch.
+530932  DRD asserts in thread_pre_create after a failed thread creation
 
 
 The following bugs have been fixed or resolved.  Note that "n-i-bz"

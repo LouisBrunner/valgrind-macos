@@ -77,6 +77,9 @@ version 13 Sonoma (amd64 only).
 530654  Darwin: helgrind/tests/pth_mempcpy_false_races regtest
         fails intermittently
 530681  none/tests/linux/open_client fails on 32-bit big-endian targets
+530684  Empty or #!-less scripts fail when /bin/sh is for the secondary
+        platform
+530692  process_vm_readv_writev test fails on kernels without these syscalls
 530903  Darwin: missing check for '/' in clientname in launcher
         select_arch.
 

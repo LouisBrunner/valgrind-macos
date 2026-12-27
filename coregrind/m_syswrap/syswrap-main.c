@@ -2204,6 +2204,14 @@ void bad_before ( ThreadId              tid,
 
    SET_STATUS_Failure(VKI_ENOSYS);
 
+#  if defined(VGP_arm64_darwin)
+   /* A Mach trap returns a kern_return_t and has no error flag: a UNIX style
+      error would make the check in VG_(client_syscall) fail. */
+   if (VG_DARWIN_SYSNO_CLASS(args->canonical_sysno) == VG_DARWIN_SYSCALL_CLASS_MACH)
+      status->sres = VG_(mk_SysRes_arm64_darwin)(VG_DARWIN_SYSCALL_CLASS_MACH, False,
+                                                 0, 46 /* KERN_NOT_SUPPORTED */);
+#  endif
+
 #  if defined(VGO_solaris)
    VG_(exit)(1);
 #  endif

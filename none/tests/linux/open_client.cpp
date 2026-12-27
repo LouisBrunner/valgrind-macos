@@ -39,7 +39,7 @@ int main(int argc, char** argv)
 #if defined(SYS_open)
         for (auto f : flags)
         {
-            int res = syscall(SYS_open, n.c_str(), f, 0666);
+            int res = syscall(SYS_open, n.c_str(), static_cast<int>(f), 0666);
 
             if (-1 != res)
             {
@@ -159,7 +159,7 @@ int main(int argc, char** argv)
 #if defined(SYS_open)
     for (auto f : flags)
     {
-        int res = syscall(SYS_open, "linux/open_client", f, 0666);
+        int res = syscall(SYS_open, "linux/open_client", static_cast<int>(f), 0666);
         if (-1 != res)
         {
             throw std::runtime_error("open should have failed");

@@ -76,6 +76,7 @@ version 13 Sonoma (amd64 only).
 530545  Darwin: improve async signal detection
 530654  Darwin: helgrind/tests/pth_mempcpy_false_races regtest
         fails intermittently
+530681  none/tests/linux/open_client fails on 32-bit big-endian targets
 530903  Darwin: missing check for '/' in clientname in launcher
         select_arch.
 

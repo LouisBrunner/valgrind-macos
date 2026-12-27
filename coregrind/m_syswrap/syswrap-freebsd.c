@@ -7395,6 +7395,94 @@ POST(sys_pdwait)
    }
 }
 
+// SYS_pdopenpid 603
+// int pdopenpid(pid_t pid, int pdflags);
+PRE(sys_pdopenpid)
+{
+   PRINT("sys_pdopenpid ( %" FMT_REGWORD "d, %" FMT_REGWORD "u )", SARG1, ARG2);
+   PRE_REG_READ2(int, "pdopenpid", vki_pid_t, pid, int, pdflags);
+}
+
+POST(sys_pdopenpid)
+{
+   vg_assert(SUCCESS);
+   POST_newFd_RES;
+   if (!ML_(fd_allowed)(RES, "pdopenpid", tid, True)) {
+      VG_(close)(RES);
+      SET_STATUS_Failure( VKI_EMFILE );
+   } else {
+      if (VG_(clo_track_fds)) {
+         ML_(record_fd_open_nameless)(tid, RES);
+      }
+   }
+}
+
+// SYS_pddupfd 604
+// int pddupfd(int fd, int remotefd, int flags);
+PRE(sys_pddupfd)
+{
+   PRINT("sys_pddupfd ( %" FMT_REGWORD "d, %" FMT_REGWORD "d, %" FMT_REGWORD "u )", SARG1, SARG2, ARG3);
+   // confusingly syscalls.master has arg1 called pd and arg2 called fd
+   // whilst the man page has         arg1 called fd and arg2 called remotefd
+   // I'm going with the man page convention
+   PRE_REG_READ3(int, "pddupfd", int, fd, int, remotefd, int, flags);
+}
+
+POST(sys_pddupfd)
+{
+   vg_assert(SUCCESS);
+   POST_newFd_RES;
+   if (!ML_(fd_allowed)(RES, "pddupfd", tid, True)) {
+      VG_(close)(RES);
+      SET_STATUS_Failure( VKI_EMFILE );
+   } else {
+      if (VG_(clo_track_fds)) {
+         ML_(record_fd_open_named)(tid, RES);
+      }
+   }
+}
+
+
+// SYS_pdptrace 605
+// int pdptrace(int req, int fd, int lwpid,
+//              _Inout_opt_ _Contains_long_ptr_ void *addr,
+//              int data);
+PRE(sys_pdptrace)
+{
+   PRINT("sys_pdptrace ( %" FMT_REGWORD "d, %" FMT_REGWORD "d, %" FMT_REGWORD "d, %" FMT_REGWORD "x, %" FMT_REGWORD "d )", SARG1, SARG2, SARG3, ARG4, SARG5);
+   PRE_REG_READ5(int, "pdptrace", int, req, int, fd, int, lwpid, void*, addr, int, data);
+
+   do_ptrace_PRE("pdptrace", tid, ARG1, ARG4, ARG5);
+}
+
+
+POST(sys_pdptrace)
+{
+   do_ptrace_POST(RES, tid, ARG1, ARG4);
+}
+
+// SYS_chaltroot 606
+// int chaltroot(_In_z_opt_ const char *path);
+PRE(sys_chaltroot)
+{
+   PRINT("sys_chaltroot(%#" FMT_REGWORD "x )", ARG1);
+   PRE_REG_READ1(int, "chaltroot", const char *, path);
+   PRE_MEM_RASCIIZ( "chaltroot(path)", ARG1 );
+}
+
+// SYS_fchaltroot 607
+// int fchaltroot(int fd)
+PRE(sys_fchaltroot)
+{
+   PRINT("sys_fchaltroot(%" FMT_REGWORD "d)", SARG1);
+   PRE_REG_READ1(int, "fchaltroot", int, fd);
+
+   /* Be strict. */
+   if (!ML_(fd_allowed)(ARG1, "fchaltroot", tid, False))
+      SET_STATUS_Failure(VKI_EBADF);
+}
+
+
 #undef PRE
 #undef POST
 
@@ -8118,6 +8206,11 @@ const SyscallTableEntry ML_(syscall_table)[] = {
    GENX_(__NR_pdrfork,         sys_ni_syscall),        // 600
    BSDXY(__NR_pdwait,          sys_pdwait),            // 601
    GENX_(__NR_renameat2,       sys_renameat2),         // 602
+   BSDXY(__NR_pdopenpid,       sys_pdopenpid),         // 603
+   BSDXY(__NR_pddupfd,         sys_pddupfd),           // 604
+   BSDXY(__NR_pdptrace,        sys_pdptrace),          // 605
+   BSDX_(__NR_chaltroot,       sys_chaltroot),         // 606
+   BSDX_(__NR_fchaltroot,      sys_fchaltroot),        // 607
 
    BSDX_(__NR_freebsd_fake_sigreturn,   sys_fake_sigreturn), // 1000, fake sigreturn
 

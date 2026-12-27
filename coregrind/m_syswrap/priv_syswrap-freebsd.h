@@ -556,6 +556,11 @@ DECL_TEMPLATE(freebsd, sys_kexec_load) // 599
 // generic sys_pdrfork redirect to ni_syscall 600
 DECL_TEMPLATE(freebsd, sys_pdwait) // 601
 // generic renameat2 602
+DECL_TEMPLATE(freebsd, sys_pdopenpid) // 603
+DECL_TEMPLATE(freebsd, sys_pddupfd) // 604
+DECL_TEMPLATE(freebsd, sys_pdptrace) // 605
+DECL_TEMPLATE(freebsd, sys_chaltroot) // 606
+DECL_TEMPLATE(freebsd, sys_fchaltroot) // 607
 
 DECL_TEMPLATE(freebsd, sys_fake_sigreturn)
 

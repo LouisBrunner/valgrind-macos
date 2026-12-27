@@ -2696,6 +2696,88 @@ int main(void)
 
 #endif
 
+   /* SYS_pdopenpid      603 */
+#if defined(SYS_pdopenpid)
+   GO(SYS_pdopenpid, "2s 0m");
+   SY(SYS_pdopenpid, x0+1000000000, x0+9999999);
+#else
+   FAKE_GO("603:           SYS_pdopenpid 2s 0m");
+   FAKE_SY("Syscall param pdopenpid(pid) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+   FAKE_SY("Syscall param pdopenpid(pdflags) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+#endif
+
+   /* SYS_pddupfd      604 */
+#if defined(SYS_pddupfd)
+   GO(SYS_pddupfd, "3s 0m");
+   SY(SYS_pddupfd, x0+1000000000, x0+2000000000, x0+999999);
+#else
+   FAKE_GO("604:             SYS_pddupfd 3s 0m");
+   FAKE_SY("Syscall param pddupfd(fd) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+   FAKE_SY("Syscall param pddupfd(remotefd) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+   FAKE_SY("Syscall param pddupfd(flags) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+#endif
+
+   /* SYS_pdptrace         605 */
+#if defined(SYS_pdptrace)
+   /* request is not valid otherwise it could be 1m, see SYS_ptrace */
+   GO(SYS_pdptrace, "5s 0m");
+   SY(SYS_pdptrace, x0+999999, x0+88888888, x0+1000000000, x0+1, x0+123);
+#else
+   FAKE_GO("605:            SYS_pdptrace 5s 0m");
+   FAKE_SY("Syscall param pdptrace(req) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+   FAKE_SY("Syscall param pdptrace(fd) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+   FAKE_SY("Syscall param pdptrace(lwpid) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+   FAKE_SY("Syscall param pdptrace(addr) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+   FAKE_SY("Syscall param pdptrace(data) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+#endif
+
+   /* SYS_chaltroot      606 */
+#if defined(SYS_chaltroot)
+   GO(SYS_chaltroot, "1s 1m");
+   SY(SYS_chaltroot, x0+999);
+#else
+   FAKE_GO("606:           SYS_chaltroot 1s 1m");
+   FAKE_SY("Syscall param chaltroot(path) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+   FAKE_SY("Syscall param chaltroot(path) points to unaddressable byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY(" Address 0x........ is not stack'd, malloc'd or (recently) free'd\n");
+   FAKE_SY("\n");
+#endif
+
+   /* SYS_fchaltroot      607 */
+#if defined(SYS_fchaltroot)
+   GO(SYS_fchaltroot, "1s 0m");
+   SY(SYS_fchaltroot, x0+1000000000);
+#else
+   FAKE_GO("607:          SYS_fchaltroot 1s 0m");
+   FAKE_SY("Syscall param fchaltroot(fd) contains uninitialised byte(s)\n");
+   FAKE_SY("   ...\n");
+   FAKE_SY("\n");
+#endif
+
+
    // no such syscall...
    GO(9999, "1e");
    SY(9999); FAIL;

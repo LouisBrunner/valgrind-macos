@@ -643,6 +643,11 @@
 #define __NR_pdrfork             600
 #define __NR_pdwait              601
 #define __NR_renameat2           602
+#define __NR_pdopenpid           603
+#define __NR_pddupfd             604
+#define __NR_pdptrace            605
+#define __NR_chaltroot           606
+#define __NR_fchaltroot          607
 
 
 #define __NR_freebsd_fake_sigreturn 1000

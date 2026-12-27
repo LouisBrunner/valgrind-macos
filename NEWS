@@ -72,6 +72,8 @@ version 13 Sonoma (amd64 only).
 530197  macOS 13 failure to read debuginfo
 530244  FreeBSD redir: typo in strnlen replacement
 530351  Valgrind crashes in hidden calls on power10 pc-relative code
+530393  FreeBSD: Add syscall wrappers for pdopenpid pddupfd pdptrace
+        chaltroot and fchaltroot
 530495  FreeBSD and Darwin: syscall carry flag not correctly tracked
 530545  Darwin: improve async signal detection
 530654  Darwin: helgrind/tests/pth_mempcpy_false_races regtest

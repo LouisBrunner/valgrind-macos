@@ -2781,10 +2781,6 @@ static int pthread_rwlock_tryrdlock_WRK(pthread_rwlock_t* rwlock)
 #  error "Unsupported OS"
 #endif
 
-#if defined(VGO_linux) || defined(VGO_solaris)
-static Bool in_pthread_rwlock_timedrdlock_WRK = False;
-#endif
-
 //-----------------------------------------------------------
 // glibc:   pthread_rwlock_timedrdlock
 // darwin:  Unhandled
@@ -2807,13 +2803,7 @@ static int pthread_rwlock_timedrdlock_WRK(pthread_rwlock_t *rwlock,
                  pthread_rwlock_t *, rwlock,
                  long, 0/*isW*/, long, 0/*isTryLock*/);
 
-#if defined(VGO_linux) || defined(VGO_solaris)
-   in_pthread_rwlock_timedrdlock_WRK = True;
-#endif
    CALL_FN_W_WW(ret, fn, rwlock, timeout);
-#if defined(VGO_linux) || defined(VGO_solaris)
-   in_pthread_rwlock_timedrdlock_WRK = False;
-#endif
 
    DO_CREQ_v_WWW(_VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_POST,
                  pthread_rwlock_t *, rwlock, long, 0/*isW*/,
@@ -2873,19 +2863,15 @@ static int pthread_rwlock_clockrdlock_WRK(pthread_rwlock_t *rwlock,
       fprintf(stderr, "<< pthread_rwl_clockrdl %p", rwlock); fflush(stderr);
    }
 
-   if (!in_pthread_rwlock_timedrdlock_WRK) {
-      DO_CREQ_v_WWW(_VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_PRE,
-                    pthread_rwlock_t *, rwlock,
-                    long, 0/*isW*/, long, 0/*isTryLock*/);
-   }
+   DO_CREQ_v_WWW(_VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_PRE,
+                 pthread_rwlock_t *, rwlock,
+                 long, 0/*isW*/, long, 0/*isTryLock*/);
 
    CALL_FN_W_WWW(ret, fn, rwlock, clockid, timeout);
 
-   if (!in_pthread_rwlock_timedrdlock_WRK) {
-      DO_CREQ_v_WWW(_VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_POST,
-                    pthread_rwlock_t *, rwlock, long, 0/*isW*/,
-                   long, (ret == 0) ? True : False);
-   }
+   DO_CREQ_v_WWW(_VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_POST,
+                 pthread_rwlock_t *, rwlock, long, 0/*isW*/,
+                long, (ret == 0) ? True : False);
 
    if (ret != 0) {
       if (ret != ETIMEDOUT)
@@ -2904,10 +2890,6 @@ PTH_FUNC(int, pthreadZurwlockZuclockrdlock, // pthread_rwlock_clockrdlock
               const struct timespec *timeout) {
    return pthread_rwlock_clockrdlock_WRK(rwlock, clockid, timeout);
 }
-#endif
-
-#if defined(VGO_linux) || defined(VGO_solaris)
-static Bool in_pthread_rwlock_timedwrlock_WRK = False;
 #endif
 
 //-----------------------------------------------------------
@@ -2931,13 +2913,7 @@ static int pthread_rwlock_timedwrlock_WRK(pthread_rwlock_t *rwlock,
                  pthread_rwlock_t *, rwlock,
                  long, 1/*isW*/, long, 0/*isTryLock*/);
 
-#if defined(VGO_linux) || defined(VGO_solaris)
-   in_pthread_rwlock_timedwrlock_WRK = True;
-#endif
    CALL_FN_W_WW(ret, fn, rwlock, timeout);
-#if defined(VGO_linux) || defined(VGO_solaris)
-   in_pthread_rwlock_timedwrlock_WRK = False;
-#endif
 
    DO_CREQ_v_WWW(_VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_POST,
                  pthread_rwlock_t *, rwlock, long, 1/*isW*/,
@@ -2996,19 +2972,15 @@ static int pthread_rwlock_clockwrlock_WRK(pthread_rwlock_t *rwlock,
       fprintf(stderr, "<< pthread_rwl_clockwrl %p", rwlock); fflush(stderr);
    }
 
-   if (!in_pthread_rwlock_timedwrlock_WRK) {
-      DO_CREQ_v_WWW(_VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_PRE,
-                    pthread_rwlock_t *, rwlock,
-                    long, 1/*isW*/, long, 0/*isTryLock*/);
-   }
+   DO_CREQ_v_WWW(_VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_PRE,
+                 pthread_rwlock_t *, rwlock,
+                 long, 1/*isW*/, long, 0/*isTryLock*/);
 
    CALL_FN_W_WWW(ret, fn, rwlock, clockid, timeout);
 
-   if (!in_pthread_rwlock_timedwrlock_WRK) {
-      DO_CREQ_v_WWW(_VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_POST,
-                    pthread_rwlock_t *, rwlock, long, 1/*isW*/,
-                    long, (ret == 0) ? True : False);
-   }
+   DO_CREQ_v_WWW(_VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_POST,
+                 pthread_rwlock_t *, rwlock, long, 1/*isW*/,
+                 long, (ret == 0) ? True : False);
    if (ret != 0) {
       DO_PthAPIerror("pthread_rwlock_clockwrlock", ret);
    }

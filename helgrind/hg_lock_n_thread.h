@@ -114,8 +114,22 @@ typedef
          synchronization objects themselves - mutexes, condition variables,
          read-write locks and their associated sleep queues.
          See also documentation for command line option
-         --ignore-thread-creation. */
+         --ignore-thread-creation.
+         Only gets incremented and decremented on Solaris.
+         When the value is > 0 memory accesses are not checked.
+       */
       Int synchr_nesting;
+
+      /* Similar to synchr_nesting except that this is used on all platforms
+       * and it does prevent re-calling the event handler function.
+       * Currently only used for pthread_rwlock_XXXlock. It ensures correct
+       * behaviour on platforms like illumos where the pthread_rwlock_timedwrlock
+       * implementation simply calls pthread_rwlock_clockwrlock.
+       */
+      Int lock_nesting;
+
+      /* As above but for nested semaphore functions */
+      Int sem_nesting;
 
 #if defined(VGO_solaris)
       Int      bind_guard_flag; /* Bind flag from the runtime linker. */

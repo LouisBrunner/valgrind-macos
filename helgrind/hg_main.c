@@ -182,6 +182,8 @@ static Thread* mk_Thread ( Thr* hbthr ) {
    thread->errmsg_index = indx++;
    thread->admin        = admin_threads;
    thread->synchr_nesting = 0;
+   thread->lock_nesting = 0;
+   thread->sem_nesting = 0;
    thread->pthread_create_nesting_level = 0;
 #if defined(VGO_solaris)
    thread->bind_guard_flag = 0;
@@ -716,24 +718,17 @@ static void map_threads_delete ( ThreadId coretid )
 
 static void HG_(thread_enter_synchr)(Thread *thr) {
    tl_assert(thr->synchr_nesting >= 0);
-#if defined(VGO_solaris) || defined(VGO_freebsd)
+#if defined(VGO_solaris)
    thr->synchr_nesting += 1;
 #endif /* VGO_solaris */
 }
 
 static void HG_(thread_leave_synchr)(Thread *thr) {
-#if defined(VGO_solaris) || defined(VGO_freebsd)
+#if defined(VGO_solaris)
    thr->synchr_nesting -= 1;
 #endif /* VGO_solaris */
    tl_assert(thr->synchr_nesting >= 0);
 }
-
-#if defined(VGO_freebsd)
-static Int HG_(get_pthread_synchr_nesting_level)(ThreadId tid) {
-   Thread *thr = map_threads_maybe_lookup(tid);
-   return thr->synchr_nesting;
-}
-#endif
 
 static void HG_(thread_enter_pthread_create)(Thread *thr) {
    tl_assert(thr->pthread_create_nesting_level >= 0);
@@ -748,6 +743,20 @@ static void HG_(thread_leave_pthread_create)(Thread *thr) {
 static Int HG_(get_pthread_create_nesting_level)(ThreadId tid) {
    Thread *thr = map_threads_maybe_lookup(tid);
    return thr->pthread_create_nesting_level;
+}
+
+static Int HG_(thread_lock_enter)(ThreadId tid)
+{
+    Thread *thr = map_threads_maybe_lookup(tid);
+    return thr->lock_nesting++;
+}
+
+static Int HG_(thread_lock_leave)(ThreadId tid)
+{
+    Thread *thr = map_threads_maybe_lookup(tid);
+    tl_assert(thr->lock_nesting >= 1);
+    return --thr->lock_nesting;
+
 }
 
 /*----------------------------------------------------------------*/
@@ -5464,13 +5473,13 @@ Bool hg_handle_client_request ( ThreadId tid, UWord* args, UWord* ret)
       case _VG_USERREQ__HG_PTH_API_ERROR: {
          Thread* my_thr = NULL;
          map_pthread_t_to_Thread_INIT();
+         Int in_lock = HG_(thread_lock_enter)(tid);
+         HG_(thread_lock_leave)(tid);
          my_thr = map_threads_maybe_lookup( tid );
          tl_assert(my_thr); /* See justification above in SET_MY_PTHREAD_T */
-#if defined(VGO_freebsd)
-         if (HG_(get_pthread_synchr_nesting_level)(tid) >= 1) {
+         if (in_lock || my_thr->sem_nesting > 0) {
             break;
          }
-#endif
          HG_(record_error_PthAPIerror)(
             my_thr, (HChar*)args[1], (UWord)args[2], (HChar*)args[3] );
          break;
@@ -5660,15 +5669,17 @@ Bool hg_handle_client_request ( ThreadId tid, UWord* args, UWord* ret)
       /* rwlock=arg[1], isW=arg[2], isTryLock=arg[3] */
       case _VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_PRE:
          HG_(thread_enter_synchr)(map_threads_maybe_lookup(tid));
-         if (HG_(get_pthread_create_nesting_level)(tid) == 0)
+         if (HG_(get_pthread_create_nesting_level)(tid) == 0
+             && HG_(thread_lock_enter)(tid) == 0)
             evh__HG_PTHREAD_RWLOCK_LOCK_PRE( tid, (void*)args[1],
                                              args[2], args[3] );
          break;
 
       /* rwlock=arg[1], isW=arg[2], tookLock=arg[3] */
       case _VG_USERREQ__HG_PTHREAD_RWLOCK_LOCK_POST:
-         if ((args[3] == True)
-             && (HG_(get_pthread_create_nesting_level)(tid) == 0))
+         if (HG_(get_pthread_create_nesting_level)(tid) == 0
+             && HG_(thread_lock_leave)(tid) == 0
+             && args[3] == True)
             evh__HG_PTHREAD_RWLOCK_LOCK_POST( tid, (void*)args[1], args[2] );
          HG_(thread_leave_synchr)(map_threads_maybe_lookup(tid));
          break;
@@ -5704,16 +5715,13 @@ Bool hg_handle_client_request ( ThreadId tid, UWord* args, UWord* ret)
 
       case _VG_USERREQ__HG_POSIX_SEM_WAIT_PRE: /* sem_t* */
          HG_(thread_enter_synchr)(map_threads_maybe_lookup(tid));
+         map_threads_maybe_lookup(tid)->sem_nesting++;
          break;
 
       case _VG_USERREQ__HG_POSIX_SEM_WAIT_POST: /* sem_t*, long tookLock */
-#if defined(VGO_freebsd)
-      if (args[2] == True && HG_(get_pthread_synchr_nesting_level)(tid) == 1)
-         evh__HG_POSIX_SEM_WAIT_POST( tid, (void*)args[1] );
-#else
-         if (args[2] == True)
+         if (--map_threads_maybe_lookup(tid)->sem_nesting == 0
+             && args[2] == True)
             evh__HG_POSIX_SEM_WAIT_POST( tid, (void*)args[1] );
-#endif
          HG_(thread_leave_synchr)(map_threads_maybe_lookup(tid));
          break;
 

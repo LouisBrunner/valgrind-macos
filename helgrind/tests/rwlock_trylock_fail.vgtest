@@ -1,0 +1,2 @@
+prog: rwlock_trylock_fail
+vgopts: -q

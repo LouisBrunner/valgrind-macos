@@ -67,6 +67,7 @@ EXTRA_DIST = \
 	pth_spinlock.vgtest pth_spinlock.stderr.exp \
 	rwlock_race.vgtest rwlock_race.stderr.exp \
 	rwlock_test.vgtest rwlock_test.stderr.exp \
+	rwlock_trylock_fail.vgtest \
 	sem_clockwait_np.vgtest sem_clockwait_np.stdout.exp \
 	sem_timedwait.vgtest sem_timedwait.stdout.exp \
 	shared_timed_mutex.vgtest shared_timed_mutex.stderr.exp \
@@ -167,6 +168,7 @@ check_PROGRAMS = \
 	locked_vs_unlocked3 \
 	pth_destroy_cond \
 	pth_mempcpy_false_races \
+	rwlock_trylock_fail \
 	shmem_abits \
 	stackteardown \
 	t2t \

@@ -2648,6 +2648,11 @@ fi
 AC_MSG_CHECKING([if gcc accepts -mmsa])
 
 safe_CFLAGS=$CFLAGS
+# The mips32 tests are compiled with $FLAG_M32, and -mips32 selects
+# MIPS32 Release 1, which has no 64-bit FPU registers for MSA.
+if test x$VGCONF_PLATFORM_PRI_CAPS = xMIPS32_LINUX; then
+  CFLAGS="$CFLAGS $FLAG_M32"
+fi
 CFLAGS="$CFLAGS -mmsa -Werror"
 
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[

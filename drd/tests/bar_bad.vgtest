@@ -1,3 +1,5 @@
 prereq: test -e ../../helgrind/tests/bar_bad && ./supported_libpthread
 prog: ../../helgrind/tests/bar_bad
-vgopts: --fair-sched=try
+# --num-callers=3 drops the platform-specific thread start frames from
+# the conflicting wait call in bar_bad.stderr.exp-unsynchronized.
+vgopts: --fair-sched=try --num-callers=3

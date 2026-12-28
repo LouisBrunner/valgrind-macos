@@ -37,11 +37,15 @@ void *contender_start(void *arg)
   return NULL;
 }
 
+static int sleeping_pipe[2];
+
 void nullHandler(int signal, siginfo_t *info, void *context)
 {
   static const char *msg = "nullHandler running\n";
+  char c;
 
-  write(STDERR_FILENO, msg, strlen(msg));
+  if (read(sleeping_pipe[0], &c, 1) == 1)
+    write(STDERR_FILENO, msg, strlen(msg));
 }
 
 int main ()
@@ -51,6 +55,11 @@ int main ()
   pthread_attr_t thread_attr_contender;
   pthread_t contender;
   struct sigaction signalAction;
+
+  if (pipe(sleeping_pipe) != 0) {
+    fprintf(stderr, "failed to create pipe\n");
+    return 1;
+  }
 
   // install signal handler
   signalAction.sa_sigaction = nullHandler;
@@ -97,6 +106,10 @@ int main ()
   pthread_kill(contender, SIGINT);
 
   fprintf(stderr, "sleeping\n");
+  if (write(sleeping_pipe[1], "x", 1) != 1) {
+    fprintf(stderr, "failed to write to pipe\n");
+    return 1;
+  }
   long_sleep();
 
   fprintf(stderr, "unlocking\n");

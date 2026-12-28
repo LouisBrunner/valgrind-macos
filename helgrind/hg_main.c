@@ -184,6 +184,7 @@ static Thread* mk_Thread ( Thr* hbthr ) {
    thread->synchr_nesting = 0;
    thread->lock_nesting = 0;
    thread->sem_nesting = 0;
+   thread->mutex_nesting = 0;
    thread->pthread_create_nesting_level = 0;
 #if defined(VGO_solaris)
    thread->bind_guard_flag = 0;
@@ -5473,11 +5474,9 @@ Bool hg_handle_client_request ( ThreadId tid, UWord* args, UWord* ret)
       case _VG_USERREQ__HG_PTH_API_ERROR: {
          Thread* my_thr = NULL;
          map_pthread_t_to_Thread_INIT();
-         Int in_lock = HG_(thread_lock_enter)(tid);
-         HG_(thread_lock_leave)(tid);
          my_thr = map_threads_maybe_lookup( tid );
          tl_assert(my_thr); /* See justification above in SET_MY_PTHREAD_T */
-         if (in_lock || my_thr->sem_nesting > 0) {
+         if (my_thr->lock_nesting > 0 || my_thr->sem_nesting > 0 || my_thr->mutex_nesting > 0) {
             break;
          }
          HG_(record_error_PthAPIerror)(
@@ -5594,13 +5593,15 @@ Bool hg_handle_client_request ( ThreadId tid, UWord* args, UWord* ret)
 
       case _VG_USERREQ__HG_PTHREAD_MUTEX_LOCK_PRE:     // pth_mx_t*
          HG_(thread_enter_synchr)(map_threads_maybe_lookup(tid));
-         if (HG_(get_pthread_create_nesting_level)(tid) == 0)
+         if (HG_(get_pthread_create_nesting_level)(tid) == 0
+             && map_threads_maybe_lookup(tid)->mutex_nesting++ == 0)
             evh__HG_PTHREAD_MUTEX_LOCK_PRE( tid, (void*)args[1], args[2] );
          break;
 
       case _VG_USERREQ__HG_PTHREAD_MUTEX_LOCK_POST:    // pth_mx_t*, long
-         if ((args[2] == True) // lock actually taken
-             && (HG_(get_pthread_create_nesting_level)(tid) == 0))
+         if (HG_(get_pthread_create_nesting_level)(tid) == 0
+             && --map_threads_maybe_lookup(tid)->mutex_nesting == 0
+             && args[2] == True) // lock actually taken
             evh__HG_PTHREAD_MUTEX_LOCK_POST( tid, (void*)args[1] );
          HG_(thread_leave_synchr)(map_threads_maybe_lookup(tid));
          break;
@@ -5657,6 +5658,14 @@ Bool hg_handle_client_request ( ThreadId tid, UWord* args, UWord* ret)
          evh__HG_PTHREAD_COND_WAIT_INNER( tid, (void*)args[1], (Bool)args[2] );
          break;
 #endif
+
+      case _VG_USERREQ__HG_PTHREAD_COND_WAIT_RELOCK:
+         if (HG_(get_pthread_create_nesting_level)(tid) == 0
+             && map_threads_maybe_lookup(tid)->mutex_nesting == 0
+             && args[2] == True) // lock actually taken
+            evh__HG_PTHREAD_MUTEX_LOCK_POST( tid, (void*)args[1] );
+         HG_(thread_leave_synchr)(map_threads_maybe_lookup(tid));
+         break;
 
       case _VG_USERREQ__HG_PTHREAD_RWLOCK_INIT_POST:
          evh__HG_PTHREAD_RWLOCK_INIT_POST( tid, (void*)args[1] );

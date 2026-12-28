@@ -5494,6 +5494,10 @@ AC_CHECK_FUNCS([     \
         pthread_spin_lock          \
         pthread_yield              \
         pthread_mutexattr_gettype  \
+        pthread_cond_clockwait     \
+        pthread_mutex_clocklock    \
+        pthread_rwlock_clockrdlock \
+        pthread_rwlock_clockwrlock \
         pwritev      \
         pwritev2     \
         rawmemchr    \
@@ -5604,6 +5608,14 @@ AM_CONDITIONAL([HAVE_EXTERRCTL],
                [test x$ac_cv_func_exterrctl = xyes])
 AM_CONDITIONAL([HAVE_PTHREAD_MUTEXATTR_GETTYPE],
                [test x$ac_cv_func_pthread_mutexattr_gettype = xyes])
+AM_CONDITIONAL([HAVE_PTHREAD_COND_CLOCKWAIT],
+               [test x$ac_cv_func_pthread_cond_clockwait = xyes])
+AM_CONDITIONAL([HAVE_PTHREAD_MUTEX_CLOCKLOCK],
+               [test x$ac_cv_func_pthread_mutex_clocklock = xyes])
+AM_CONDITIONAL([HAVE_PTHREAD_RWLOCK_CLOCKRDLOCK],
+               [test x$ac_cv_func_pthread_rwlock_clockrdlock = xyes])
+AM_CONDITIONAL([HAVE_PTHREAD_RWLOCK_CLOCKWRLOCK],
+               [test x$ac_cv_func_pthread_rwlock_clockwrlock = xyes])
 
 if test x$VGCONF_PLATFORM_PRI_CAPS = xMIPS32_LINUX \
      -o x$VGCONF_PLATFORM_PRI_CAPS = xMIPS64_LINUX ; then

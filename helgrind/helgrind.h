@@ -135,7 +135,8 @@ typedef
       _VG_USERREQ__HG_RTLD_BIND_GUARD,            /* int flags */
       _VG_USERREQ__HG_RTLD_BIND_CLEAR,            /* int flags */
       _VG_USERREQ__HG_GNAT_DEPENDENT_MASTER_JOIN, /* void*d, void*m */
-      _VG_USERREQ__HG_PTHREAD_COND_WAIT_INNER     /* darwin pth_cond_t*, pth_mx_t* */
+      _VG_USERREQ__HG_PTHREAD_COND_WAIT_INNER,    /* darwin pth_cond_t*, pth_mx_t* */
+      _VG_USERREQ__HG_PTHREAD_COND_WAIT_RELOCK    /* internal cond var mutx locking */
    } Vg_TCheckClientRequest;
 
 

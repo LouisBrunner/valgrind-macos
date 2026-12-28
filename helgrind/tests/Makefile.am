@@ -57,6 +57,8 @@ EXTRA_DIST = \
 	pth_barrier1.vgtest pth_barrier1.stderr.exp \
 	pth_barrier2.vgtest pth_barrier2.stderr.exp \
 	pth_barrier3.vgtest pth_barrier3.stderr.exp \
+	pth_cond_clockwait.vgtest pth_cond_clockwait.stdout.exp \
+	pth_cond_timedwait.vgtest pth_cond_timedwait.stdout.exp \
 	pth_destroy_cond.vgtest \
 		pth_destroy_cond.stdout.exp pth_destroy_cond.stderr.exp \
 	pth_cond_destroy_busy.vgtest pth_cond_destroy_busy.stderr.exp \
@@ -143,7 +145,7 @@ EXTRA_DIST = \
 	trylock.vgtest trylock.stderr.exp
 
 # Wrapper headers used by some check programs.
-noinst_HEADERS = safe-pthread.h safe-semaphore.h
+noinst_HEADERS = safe-pthread.h safe-semaphore.h errors.h
 
 # XXX: tc18_semabuse uses operations that are unsupported on Darwin.  It
 # should be conditionally compiled like tc20_verifywrap is.
@@ -195,6 +197,10 @@ check_PROGRAMS = \
 	tc23_bogus_condwait \
 	tc24_nonzero_sem \
 	tls_threads
+
+if HAVE_PTHREAD_COND_CLOCKWAIT
+check_PROGRAMS += pth_cond_waits
+endif
 
 # DDD: it seg faults, and then the Valgrind exit path hangs
 # JRS 29 July 09: it craps out in the stack unwinder, in

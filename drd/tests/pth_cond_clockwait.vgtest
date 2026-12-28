@@ -1,0 +1,4 @@
+prereq: test -e ../../helgrind/tests/pth_cond_waits
+vgopts: -q
+prog: ../../helgrind/tests/pth_cond_waits
+args: 1 1

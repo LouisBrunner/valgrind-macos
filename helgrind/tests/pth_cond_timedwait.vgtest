@@ -1,0 +1,3 @@
+prereq: test -e pth_cond_waits
+vgopts: -q
+prog: pth_cond_waits

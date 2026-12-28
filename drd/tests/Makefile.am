@@ -205,6 +205,8 @@ EXTRA_DIST =                                        \
 	pth_cancel_locked.vgtest		    \
 	pth_cleanup_handler.stderr.exp		    \
 	pth_cleanup_handler.vgtest		    \
+	pth_cond_clockwait.stdout.exp               \
+	pth_cond_clockwait.vgtest                   \
 	pth_cond_destroy_busy.stderr.exp            \
 	pth_cond_destroy_busy.stderr.exp-solaris    \
 	pth_cond_destroy_busy.vgtest                \
@@ -214,6 +216,8 @@ EXTRA_DIST =                                        \
 	pth_cond_race2.vgtest                       \
 	pth_cond_race3.stderr.exp                   \
 	pth_cond_race3.vgtest                       \
+	pth_cond_timedwait.stdout.exp               \
+	pth_cond_timedwait.vgtest                   \
 	pth_create_chain.stderr.exp                 \
 	pth_create_chain.vgtest                     \
 	pth_create_glibc_2_0.stderr.exp             \

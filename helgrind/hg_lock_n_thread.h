@@ -128,8 +128,11 @@ typedef
        */
       Int lock_nesting;
 
-      /* As above but for nested semaphore functions */
+      /* As above but for nested semaphore functions. */
       Int sem_nesting;
+
+      /* As previous two but for nested mutex functions. */
+      Int mutex_nesting;
 
 #if defined(VGO_solaris)
       Int      bind_guard_flag; /* Bind flag from the runtime linker. */

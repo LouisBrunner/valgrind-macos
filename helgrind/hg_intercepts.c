@@ -1183,7 +1183,7 @@ PTH_FUNC(int, pthreadZumutexZureltimedlock, // pthread_mutex_reltimedlock
 }
 #endif
 
-#if defined(VGO_linux)
+#if defined(HAVE_CLOCKID_T)
 //-----------------------------------------------------------
 // glibc:   pthread_mutex_clocklock
 //
@@ -1375,7 +1375,7 @@ static int pthread_cond_wait_WRK(pthread_cond_t* cond,
       pthread_cond_timedwait below */
    if (mutex_is_valid) {
       /* and now we have the mutex again if (ret == 0) */
-      DO_CREQ_v_WW(_VG_USERREQ__HG_PTHREAD_MUTEX_LOCK_POST,
+      DO_CREQ_v_WW(_VG_USERREQ__HG_PTHREAD_COND_WAIT_RELOCK,
                    pthread_mutex_t *, mutex, long, (ret == 0) ? True : False);
    }
 
@@ -1483,7 +1483,7 @@ static int pthread_cond_timedwait_WRK(pthread_cond_t* cond,
 
    if (mutex_is_valid && abstime_is_valid) {
       /* and now we have the mutex again if (ret == 0 || ret == timeout) */
-      DO_CREQ_v_WW(_VG_USERREQ__HG_PTHREAD_MUTEX_LOCK_POST,
+      DO_CREQ_v_WW(_VG_USERREQ__HG_PTHREAD_COND_WAIT_RELOCK,
                    pthread_mutex_t *, mutex,
                    long, (ret == 0 || ret == timeout_error) ? True : False);
    }
@@ -1554,7 +1554,7 @@ static int pthread_cond_timedwait_WRK(pthread_cond_t* cond,
 #  error "Unsupported OS"
 #endif
 
-#if defined(VGO_linux)
+#if defined(HAVE_CLOCKID_T)
 //-----------------------------------------------------------
 // glibc:   pthread_cond_clockwait
 //
@@ -1606,7 +1606,7 @@ static int pthread_cond_clockwait_WRK(pthread_cond_t* cond,
 
    if (mutex_is_valid && abstime_is_valid) {
       /* and now we have the mutex again if (ret == 0 || ret == timeout) */
-      DO_CREQ_v_WW(_VG_USERREQ__HG_PTHREAD_MUTEX_LOCK_POST,
+      DO_CREQ_v_WW(_VG_USERREQ__HG_PTHREAD_COND_WAIT_RELOCK,
                    pthread_mutex_t *, mutex,
                    long, (ret == 0 || ret == timeout_error) ? True : False);
    }
@@ -2847,7 +2847,7 @@ PTH_FUNC(int, pthreadZurwlockZutimedrdlock, // pthread_rwlock_timedrdlock
 #  error "Unsupported OS"
 #endif
 
-#if defined(VGO_linux) || defined(VGO_solaris)
+#if defined(HAVE_CLOCKID_T)
 //-----------------------------------------------------------
 // glibc:   pthread_rwlock_clockrdlock
 //
@@ -2955,7 +2955,7 @@ PTH_FUNC(int, pthreadZurwlockZutimedwrlock, // pthread_rwlock_timedwrlock
 #  error "Unsupported OS"
 #endif
 
-#if defined(VGO_linux) || defined(VGO_solaris)
+#if defined(HAVE_CLOCKID_T)
 //-----------------------------------------------------------
 // glibc:   pthread_rwlock_clockwrlock
 // Illumos: pthread_rwlock_clockwrlock

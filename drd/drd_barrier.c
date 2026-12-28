@@ -293,7 +293,7 @@ void DRD_(barrier_destroy)(const Addr barrier, const BarrierT barrier_type)
    if (s_trace_barrier)
       DRD_(trace_msg)("[%u] barrier_destroy   %s 0x%lx",
                       DRD_(thread_get_running_tid)(),
-                      barrier_get_typename(p), barrier);
+                      barrier_type_name(barrier_type), barrier);
 
    if (p == 0)
    {

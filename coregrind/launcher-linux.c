@@ -149,6 +149,19 @@ static char *find_client(const char *clientname)
    return strdup(clientname);
 }
 
+/* Whether the core takes a client that is neither ELF nor a script for a
+   binary file, which it refuses to run with the default shell (see
+   is_binary_file in m_ume/main.c). */
+static int is_binary(const char *buf, ssize_t n)
+{
+   ssize_t i;
+
+   for (i = 0; i < n && i < 80; i++)
+      if ((unsigned char)buf[i] > 127)
+         return 1;
+   return 0;
+}
+
 /* Examine the client and work out which platform it is for */
 static const char *select_platform(const char *clientname)
 {
@@ -336,10 +349,14 @@ static const char *select_platform(const char *clientname)
 #           endif
          }
       }
-   } else if (strcmp(client, DEFAULT_SHELL) != 0) {
+   } else if (strcmp(client, DEFAULT_SHELL) != 0 && access(client, X_OK) == 0
+              && !is_binary(header.c, n_bytes)) {
       /* Not a script or ELF, eg. an empty file: the core runs it with the
          default shell, which can be for another platform than the default
-         one (eg. a 32-bit /bin/sh on a 64-bit host). */
+         one (eg. a 32-bit /bin/sh on a 64-bit host).  It does so only for
+         an executable text file; with anything else it fails the same way
+         on every platform, and the default one is sure to be built (unlike
+         a 64-bit /bin/sh's in a 32-bit-only build). */
       platform = select_platform(DEFAULT_SHELL);
    }
 

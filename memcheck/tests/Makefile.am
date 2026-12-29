@@ -918,7 +918,7 @@ varinfo2_CFLAGS         += -fno-inline
 endif
 varinfo3_CFLAGS		= $(AM_CFLAGS) -O @FLAG_W_NO_MAYBE_UNINITIALIZED@
 if VGCONF_OS_IS_DARWIN
-varinfo3_CFLAGS         += -fno-inline
+varinfo3_CFLAGS         += -fno-inline -fno-optimize-sibling-calls
 endif
 varinfo4_CFLAGS		= $(AM_CFLAGS) -O @FLAG_W_NO_MAYBE_UNINITIALIZED@
 if VGCONF_OS_IS_DARWIN

@@ -1704,14 +1704,17 @@ void VG_(kill_self)(Int sigNo)
 // request (SI_ASYNCIO).  There's lots of implementation-defined leeway in
 // POSIX, but the user vs. kernal distinction is what we want here.  We also
 // pass in some other details that can help when si_code is unreliable.
-static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code, Addr addr)
+static Bool is_signal_from_kernel(ThreadId tid, int signum,
+                                  const vki_siginfo_t* info,
+                                  const struct vki_ucontext* uc)
 {
+   vg_assert(info);
 #  if defined(VGO_linux) || defined(VGO_solaris)
    // On Linux, SI_USER is zero, negative values are from the user, positive
    // values are from the kernel.  There are SI_FROMUSER and SI_FROMKERNEL
    // macros but we don't use them here because other platforms don't have
    // them.
-   return ( si_code > VKI_SI_USER ? True : False );
+   return ( info->si_code > VKI_SI_USER ? True : False );
 #elif defined(VGO_freebsd)
 
     // The comment below seems a bit out of date. From the siginfo manpage
@@ -1719,7 +1722,7 @@ static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code, Addr ad
     // Full support for POSIX signal information first appeared in FreeBSD 7.0.
     // The codes SI_USER and SI_KERNEL can be generated as of FreeBSD 8.1.  The
     // code SI_LWP can be	generated as of	FreeBSD	9.0.
-    if (si_code == VKI_SI_USER || si_code == VKI_SI_LWP)
+    if (info->si_code == VKI_SI_USER || info->si_code == VKI_SI_LWP)
         return False;
 
    // It looks like there's no reliable way to say where the signal came from
@@ -1747,11 +1750,15 @@ static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code, Addr ad
 
    // If it's a SIGSEGV, use the proper condition, since it's fairly reliable.
    } else if (SIGSEGV == signum) {
-      return ( si_code > 0 ? True : False );
+      return ( info->si_code > 0 ? True : False );
 
    // SIGBUS from kernel has a non-zero address
    } else if (SIGBUS == signum) {
-      return addr != 0;
+      // seems to work OK on macOS 12 and later
+      if (uc && uc->uc_mcontext->__es.__trapno == 14) {
+         return True;
+      }
+      return False;
 
    // SIGABRT only ever raised in user code
    } else if (SIGABRT == signum) {
@@ -1761,9 +1768,8 @@ static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code, Addr ad
    // kernel-generated sync signals are more common, and it's probable that
    // misdiagnosing a user signal as a kernel signal is better than the
    // opposite.
-   } else {
-      return True;
    }
+   return True;
 #  else
 #    error Unknown OS
 #  endif
@@ -1777,7 +1783,9 @@ static Bool is_signal_from_kernel(ThreadId tid, int signum, int si_code, Addr ad
    If we're not being quiet, then print out some more detail about
    fatal signals (esp. core dumping signals).
  */
-static void default_action(const vki_siginfo_t *info, ThreadId tid)
+static void default_action(const vki_siginfo_t *info,
+                           const struct vki_ucontext *uc,
+                           ThreadId tid)
 {
    Int  sigNo     = info->si_signo;
    Bool terminate = False;	/* kills process         */
@@ -1869,8 +1877,8 @@ static void default_action(const vki_siginfo_t *info, ThreadId tid)
 	 core = False;
    }
 
-   if ( VG_(clo_verbosity) >= 1 
-        || (could_core && is_signal_from_kernel(tid, sigNo, info->si_code, (Addr)info->VKI_SIGINFO_si_addr))
+   if ( VG_(clo_verbosity) >= 1
+        || (could_core && is_signal_from_kernel(tid, sigNo, info, uc))
         || VG_(clo_xml) ) {
       if (VG_(clo_xml)) {
          VG_(printf_xml)("<fatal_signal>\n");
@@ -1890,7 +1898,7 @@ static void default_action(const vki_siginfo_t *info, ThreadId tid)
       }
 
       /* Be helpful - decode some more details about this fault */
-      if (is_signal_from_kernel(tid, sigNo, info->si_code, (Addr)info->VKI_SIGINFO_si_addr)) {
+      if (is_signal_from_kernel(tid, sigNo, info, uc)) {
 	 const HChar *event = NULL;
 	 Bool haveaddr = True;
 
@@ -2032,7 +2040,7 @@ static void default_action(const vki_siginfo_t *info, ThreadId tid)
          VG_(pp_ExeContext)( ec );
       }
       if (sigNo == VKI_SIGSEGV 
-          && is_signal_from_kernel(tid, sigNo, info->si_code, (Addr)info->VKI_SIGINFO_si_addr)
+          && is_signal_from_kernel(tid, sigNo, info, uc)
           && info->si_code == VKI_SEGV_MAPERR) {
          VG_(umsg)(" If you believe this happened as a result of a stack\n" );
          VG_(umsg)(" overflow in your program's main thread (unlikely but\n");
@@ -2144,7 +2152,7 @@ static void deliver_signal ( ThreadId tid, const vki_siginfo_t *info,
    vg_assert(handler_fn != VKI_SIG_IGN);
 
    if (handler_fn == VKI_SIG_DFL) {
-      default_action(info, tid);
+      default_action(info, uc, tid);
    } else {
       /* Create a signal delivery frame, and set the client's %ESP and
 	 %EIP so that when execution continues, we will enter the
@@ -2997,7 +3005,7 @@ void sync_signalhandler ( Int sigNo,
 
    info->si_code = sanitize_si_code(info->si_code);
 
-   from_user = !is_signal_from_kernel(tid, sigNo, info->si_code, (Addr)info->VKI_SIGINFO_si_addr);
+   from_user = !is_signal_from_kernel(tid, sigNo, info, uc);
 
    if (VG_(clo_trace_signals)) {
       VG_(dmsg)("sync signal handler: "

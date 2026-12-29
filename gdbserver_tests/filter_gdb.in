@@ -152,6 +152,13 @@ s/__libc_do_syscall ().*/0x........ in syscall .../
 #       variation of the previous extra source code line
 /syscall_cancel.S/d
 
+#	o32 makes syscalls with 5 to 7 arguments in __mips_syscall5/6/7
+s/in __mips_syscall[567] .*/in syscall .../
+s/__mips_syscall[567] .*/0x........ in syscall .../
+
+#       and their extra source code line
+/mips-syscall[567]\.S/d
+
 #       anonymise kill syscall.
 s/in kill ().*$/in syscall .../
 

@@ -1924,14 +1924,30 @@ void getSyscallArgLayout ( /*OUT*/SyscallArgLayout* layout, /*IN*/Bool syscall_s
    layout->uu_arg8  = -1; /* impossible value */
 
 #elif defined(VGP_mips32_linux)
-   layout->o_sysno  = OFFSET_mips32_r2;
-   layout->o_arg1   = OFFSET_mips32_r4;
-   layout->o_arg2   = OFFSET_mips32_r5;
-   layout->o_arg3   = OFFSET_mips32_r6;
-   layout->o_arg4   = OFFSET_mips32_r7;
-   layout->s_arg5   = sizeof(UWord) * 4;
-   layout->s_arg6   = sizeof(UWord) * 5;
-   layout->s_arg7   = sizeof(UWord) * 6;
+   if (syscall_syscall)
+   {
+      layout->o_sysno  = OFFSET_mips32_r4;
+      layout->o_arg1   = OFFSET_mips32_r5;
+      layout->o_arg2   = OFFSET_mips32_r6;
+      layout->o_arg3   = OFFSET_mips32_r7;
+      layout->s_arg4   = sizeof(UWord) * 4;
+      layout->s_arg5   = sizeof(UWord) * 5;
+      layout->s_arg6   = sizeof(UWord) * 6;
+      layout->s_arg7   = sizeof(UWord) * 7;
+      layout->arg4_is_reg = False;
+   }
+   else
+   {
+      layout->o_sysno  = OFFSET_mips32_r2;
+      layout->o_arg1   = OFFSET_mips32_r4;
+      layout->o_arg2   = OFFSET_mips32_r5;
+      layout->o_arg3   = OFFSET_mips32_r6;
+      layout->o_arg4   = OFFSET_mips32_r7;
+      layout->s_arg5   = sizeof(UWord) * 4;
+      layout->s_arg6   = sizeof(UWord) * 5;
+      layout->s_arg7   = sizeof(UWord) * 6;
+      layout->arg4_is_reg = True;
+   }
    layout->uu_arg8  = -1; /* impossible value */
 
 #elif defined(VGP_mips64_linux)
@@ -2325,6 +2341,11 @@ void VG_(client_syscall) ( ThreadId tid, UInt trc )
       syscall_syscall = True;
    }
    original_sysno = canonical_sysno;
+#endif
+#if defined(VGP_mips32_linux)
+   if (tst->arch.vex.guest_r2 == __NR_syscall) {
+      syscall_syscall = True;
+   }
 #endif
    getSyscallArgLayout( &layout, syscall_syscall );
 

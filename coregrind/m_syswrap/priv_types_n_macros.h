@@ -153,11 +153,17 @@ typedef
       Int o_arg1;
       Int o_arg2;
       Int o_arg3;
-      Int o_arg4;
+      // arg4 is on the stack rather than in a3 for the indirect
+      // syscall (__NR_syscall), which shifts the arguments by one
+      union {
+         Int o_arg4;
+         Int s_arg4;
+      };
       Int s_arg5;
       Int s_arg6;
       Int s_arg7;
       Int uu_arg8;
+      Bool arg4_is_reg;
 #     elif defined(VGP_x86_darwin) || defined(VGP_x86_solaris)
       Int s_arg1;
       Int s_arg2;
@@ -473,11 +479,18 @@ static inline UWord getERR ( SyscallStatus* st ) {
 */
 
 #if defined(VGP_mips32_linux)
-   /* Up to 6 parameters, 4 in registers 2 on stack. */
+   /* Up to 7 parameters, 4 in registers 3 on stack. */
+   /* or 3 in registers 4 on stack for the indirect syscall */
 #  define PRA1(s,t,a) PRRAn(1,s,t,a)
 #  define PRA2(s,t,a) PRRAn(2,s,t,a)
 #  define PRA3(s,t,a) PRRAn(3,s,t,a)
-#  define PRA4(s,t,a) PRRAn(4,s,t,a)
+#  define PRA4(s,t,a) \
+   do { \
+      if (layout->arg4_is_reg) \
+         PRRAn(4,s,t,a); \
+      else \
+         PSRAn(4,s,t,a); \
+   } while (0)
 #  define PRA5(s,t,a) PSRAn(5,s,t,a)
 #  define PRA6(s,t,a) PSRAn(6,s,t,a)
 #  define PRA7(s,t,a) PSRAn(7,s,t,a)

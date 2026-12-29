@@ -7,6 +7,7 @@
  * From Butenhof, Programming with POSIX Threads
  * via https://github.com/hochanh/pthreads/blob/master/cond.c
  */
+#define _GNU_SOURCE 1
 #include <pthread.h>
 #include <time.h>
 #include <stdbool.h>

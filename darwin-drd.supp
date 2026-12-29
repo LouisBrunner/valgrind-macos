@@ -527,7 +527,7 @@
 {
    macOS1300:fork
    drd:ConflictingAccess
-   fun:_objc_atfork_prepare
+   ...
    fun:libSystem_atfork_prepare
    fun:fork
 }

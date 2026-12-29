@@ -185,6 +185,7 @@ static Thread* mk_Thread ( Thr* hbthr ) {
    thread->lock_nesting = 0;
    thread->sem_nesting = 0;
    thread->mutex_nesting = 0;
+   thread->cond_nesting = 0;
    thread->pthread_create_nesting_level = 0;
 #if defined(VGO_solaris)
    thread->bind_guard_flag = 0;
@@ -5476,7 +5477,10 @@ Bool hg_handle_client_request ( ThreadId tid, UWord* args, UWord* ret)
          map_pthread_t_to_Thread_INIT();
          my_thr = map_threads_maybe_lookup( tid );
          tl_assert(my_thr); /* See justification above in SET_MY_PTHREAD_T */
-         if (my_thr->lock_nesting > 0 || my_thr->sem_nesting > 0 || my_thr->mutex_nesting > 0) {
+         if (my_thr->lock_nesting > 0
+             || my_thr->sem_nesting > 0
+            || my_thr->mutex_nesting > 0
+            || my_thr->cond_nesting > 0) {
             break;
          }
          HG_(record_error_PthAPIerror)(
@@ -5624,8 +5628,10 @@ Bool hg_handle_client_request ( ThreadId tid, UWord* args, UWord* ret)
          valid for this operation. */
       case _VG_USERREQ__HG_PTHREAD_COND_WAIT_PRE: {
          HG_(thread_enter_synchr)(map_threads_maybe_lookup(tid));
-         Bool mutex_is_valid
-            = evh__HG_PTHREAD_COND_WAIT_PRE( tid, (void*)args[1], 
+        Bool mutex_is_valid = False;
+        if (map_threads_maybe_lookup(tid)->cond_nesting++ == 0)
+            mutex_is_valid
+               = evh__HG_PTHREAD_COND_WAIT_PRE( tid, (void*)args[1],
                                                   (void*)args[2] );
          *ret = mutex_is_valid ? 1 : 0;
          break;
@@ -5646,7 +5652,8 @@ Bool hg_handle_client_request ( ThreadId tid, UWord* args, UWord* ret)
       /* Thread completed pthread_cond_wait, cond=arg[1],
          mutex=arg[2], timeout=arg[3], successful=arg[4] */
       case _VG_USERREQ__HG_PTHREAD_COND_WAIT_POST:
-         if (args[4] == True)
+         if (--map_threads_maybe_lookup(tid)->cond_nesting == 0
+             && args[4] == True)
             evh__HG_PTHREAD_COND_WAIT_POST( tid,
                                             (void*)args[1], (void*)args[2],
                                             (Bool)args[3] );

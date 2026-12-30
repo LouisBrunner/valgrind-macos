@@ -57,6 +57,7 @@ EXTRA_DIST = \
 	pth_barrier1.vgtest pth_barrier1.stderr.exp \
 	pth_barrier2.vgtest pth_barrier2.stderr.exp \
 	pth_barrier3.vgtest pth_barrier3.stderr.exp \
+	pth_clocks1.vgtest pth_clocks2.vgtest \
 	pth_cond_clockwait.vgtest pth_cond_clockwait.stdout.exp \
 	pth_cond_timedwait.vgtest pth_cond_timedwait.stdout.exp \
 	pth_destroy_cond.vgtest \
@@ -200,6 +201,10 @@ check_PROGRAMS = \
 
 if HAVE_PTHREAD_COND_CLOCKWAIT
 check_PROGRAMS += pth_cond_waits
+endif
+
+if HAVE_PTHREAD_MUTEX_CLOCKLOCK
+check_PROGRAMS += pth_clocks
 endif
 
 # DDD: it seg faults, and then the Valgrind exit path hangs

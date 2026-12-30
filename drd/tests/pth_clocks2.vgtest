@@ -1,0 +1,4 @@
+prereq: test -e ../../helgrind/tests/pth_clocks
+vgopts: -q
+args: 1
+prog: ../../helgrind/tests/pth_clocks

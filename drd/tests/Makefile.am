@@ -202,12 +202,14 @@ EXTRA_DIST =                                        \
 	pth_barrier_thr_cr.supp                     \
 	pth_broadcast.stderr.exp                    \
 	pth_broadcast.vgtest                        \
-	pth_cancel_locked.stderr.exp		    \
-	pth_cancel_locked.stderr.exp-darwin	    \
-	pth_cancel_locked.vgtest		    \
-	pth_cleanup_handler.stderr.exp		    \
-	pth_cleanup_handler.vgtest		    \
+	pth_cancel_locked.stderr.exp                \
+	pth_cancel_locked.stderr.exp-darwin         \
+	pth_cancel_locked.vgtest                    \
+	pth_cleanup_handler.stderr.exp              \
+	pth_cleanup_handler.vgtest                  \
 	pth_cond_clockwait.stdout.exp               \
+	pth_clocks1.vgtest                          \
+    pth_clocks2.vgtest                          \
 	pth_cond_clockwait.vgtest                   \
 	pth_cond_destroy_busy.stderr.exp            \
 	pth_cond_destroy_busy.stderr.exp-solaris    \

@@ -1,0 +1,4 @@
+prereq: test -e pth_clocks
+vgopts: -q
+args: 1
+prog: pth_clocks
